@@ -675,6 +675,8 @@ impl App {
                         ui.close();
                     }
                 }
+                // Lugar reservado: "Créditos" entra aqui, no fim do menu, com a janela comum
+                // da família (v0.27.0) e a lista de `docs/creditos.md`.
             });
             ui.menu_button(tx("exp-menu"), |ui| {
                 let mermaid = a.ed.doc.tipo != Tipo::Sipoc;

@@ -54,3 +54,5 @@ ligada.
 - Não cite outros softwares de simulação, estatística ou desenho pelo nome (código, docs, commits).
 - Textos da interface vêm sempre de `idiomas/`.
 - Não acrescente arquivo ou texto de licença.
+- O que vier de terceiros (ícone, dado, código) entra em [`docs/creditos.md`](docs/creditos.md) no
+  mesmo commit, com autor, licença e endereço.
