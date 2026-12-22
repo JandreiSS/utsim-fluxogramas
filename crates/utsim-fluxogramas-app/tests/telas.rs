@@ -1,0 +1,233 @@
+//! As telas desenhadas sem janela, os modelos prontos nas cinco línguas, as saídas e os
+//! exemplos. Com `UTSIM_CAPTURAS=<pasta>` as imagens são gravadas para olhar; com
+//! `UTSIM_GRAVAR_EXEMPLOS=1` a pasta `exemplos/` é refeita.
+
+use std::path::{Path, PathBuf};
+
+use eframe::egui::{Context, vec2};
+use utsim_fluxogramas_app::app::Formato;
+use utsim_fluxogramas_app::texto::t;
+use utsim_fluxogramas_app::{App, Tela};
+use utsim_fluxogramas_core::conferencia::{self, Peso};
+use utsim_fluxogramas_core::{Documento, Tipo, modelos, rota};
+use utsim_idiomas::Idioma;
+use utsim_ui_tema::captura::{Captura, Imagem};
+
+fn contexto() -> Context {
+    let ctx = Context::default();
+    utsim_ui_tema::install(&ctx);
+    utsim_ui_tema::usar_cor_do_app(&ctx, utsim_fluxogramas_app::app::COR_APP);
+    ctx
+}
+
+fn conferir(img: &Imagem, nome: &str) {
+    let mut cores = std::collections::BTreeSet::new();
+    for y in (0..img.height).step_by(7) {
+        for x in (0..img.width).step_by(7) {
+            cores.insert(img.pixel(x, y));
+        }
+    }
+    assert!(cores.len() > 12, "{nome}: a tela quase não pintou nada");
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let d = PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join(format!("{nome}.png"))).unwrap();
+    }
+}
+
+fn pasta(nome: &str) -> PathBuf {
+    let p = std::env::temp_dir().join(format!("utsim-fluxo-app-{nome}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&p);
+    std::fs::create_dir_all(&p).unwrap();
+    p
+}
+
+fn exemplos() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../exemplos")
+}
+
+fn tela(app: &mut App, nome: &str) {
+    let mut cap = Captura::new(contexto(), vec2(1440.0, 860.0));
+    let img = cap.imagem(4, |ui| app.draw(ui));
+    conferir(&img, nome);
+}
+
+#[test]
+fn abertura_e_escolha_do_tipo() {
+    let mut app = App::new(None);
+    tela(&mut app, "abertura");
+    app.tela = Tela::Novo;
+    tela(&mut app, "tipos");
+}
+
+#[test]
+fn cada_tipo_na_mesa() {
+    for tipo in Tipo::TODOS {
+        let mut app = App::new(None);
+        app.novo(tipo, true);
+        tela(&mut app, &format!("mesa_{}", tipo.chave()));
+    }
+}
+
+#[test]
+fn mesa_com_problemas_em_papel_claro() {
+    let mut app = App::new(None);
+    app.novo(Tipo::Basico, true);
+    app.config.papel_claro = true;
+    let a = app.aberto.as_mut().unwrap();
+    let id = a.ed.doc.formas[2].id;
+    a.ed.mudar(|d| {
+        d.ligacoes.retain(|l| l.de != id);
+        d.por_forma(
+            utsim_fluxogramas_core::Simbolo::Nota,
+            "Rever com a equipe",
+            420.0,
+            60.0,
+        );
+    });
+    a.mesa.escolha.insert(id);
+    tela(&mut app, "problemas");
+    assert!(!app.aberto.unwrap().achados.is_empty());
+}
+
+#[test]
+fn em_branco_e_janela_pequena() {
+    for tipo in Tipo::TODOS {
+        let mut app = App::new(None);
+        app.novo(tipo, false);
+        let mut cap = Captura::new(contexto(), vec2(960.0, 560.0));
+        let img = cap.imagem(4, |ui| app.draw(ui));
+        conferir(&img, &format!("branco_{}", tipo.chave()));
+    }
+}
+
+#[test]
+fn modelo_do_utsim_importado() {
+    for (nome, tipo) in [
+        ("celula_com_operadores", Tipo::Industrial),
+        ("aprovacao_de_compras", Tipo::Raias),
+        ("celula_com_operadores", Tipo::Sipoc),
+    ] {
+        let mut app = App::new(None);
+        app.importar(&exemplos().join(format!("{nome}.ron")), tipo);
+        assert_eq!(app.tela, Tela::Mesa, "{:?}", app.mensagem);
+        tela(&mut app, &format!("importado_{}", tipo.chave()));
+    }
+}
+
+/// O modelo pronto de cada tipo, em cada língua: nada a corrigir e nenhuma seta por cima de
+/// uma forma.
+#[test]
+fn modelos_prontos_nas_cinco_linguas() {
+    for idioma in Idioma::TODOS {
+        utsim_idiomas::definir_nesta_thread(Some(idioma));
+        for tipo in Tipo::TODOS {
+            let d = modelos::modelo(tipo, &t);
+            let rotas = rota::calcular(&d);
+            let onde = format!("{} {}", idioma.codigo(), tipo.chave());
+            assert_eq!(rota::atravessadas(&d, &rotas), vec![], "{onde}");
+            let achados = conferencia::conferir(&d, &rotas);
+            assert!(
+                achados.iter().all(|a| a.peso == Peso::Dica),
+                "{onde}: {achados:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn arquivo_ruim_nao_derruba_o_app() {
+    let d = pasta("ruim");
+    for (nome, conteudo) in [
+        ("vazio.fluxo", &b""[..]),
+        ("lixo.fluxo", &b"\x00\xff\xfe{{{"[..]),
+        ("outro.fluxo", &b"{\"formato\": 99}"[..]),
+        ("lista.fluxo", &b"[1, 2]"[..]),
+        ("lixo.ron", &b"(nada: "[..]),
+    ] {
+        let c = d.join(nome);
+        std::fs::write(&c, conteudo).unwrap();
+        let mut app = App::new(None);
+        app.abrir_qualquer(&c);
+        assert!(app.aberto.is_none(), "{nome}");
+        assert!(app.mensagem.as_ref().is_some_and(|m| m.1), "{nome}");
+        tela(&mut app, "arquivo_ruim");
+    }
+    let mut app = App::new(None);
+    app.abrir_qualquer(&d.join("nao_existe.fluxo"));
+    assert!(app.mensagem.is_some_and(|m| m.1));
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn exporta_em_todos_os_formatos() {
+    let d = pasta("saidas");
+    for tipo in Tipo::TODOS {
+        let mut app = App::new(None);
+        app.novo(tipo, true);
+        for f in Formato::TODOS {
+            let c = d.join(format!("{}.{}", tipo.chave(), f.extensao()));
+            let r = app.exportar_em(f, &c);
+            if tipo == Tipo::Sipoc && f == Formato::Mermaid {
+                assert!(r.is_err());
+                continue;
+            }
+            r.unwrap();
+            let bytes = std::fs::read(&c).unwrap();
+            assert!(bytes.len() > 200, "{}", c.display());
+            if f == Formato::Png {
+                assert_eq!(&bytes[1..4], b"PNG");
+            }
+            if let Some(p) = std::env::var_os("UTSIM_CAPTURAS") {
+                let p = PathBuf::from(p);
+                std::fs::create_dir_all(&p).unwrap();
+                std::fs::write(p.join(c.file_name().unwrap()), &bytes).unwrap();
+            }
+        }
+        // O vazio não tem o que virar imagem, e diz isso.
+        app.novo(tipo, false);
+        let vazio = app.exportar_em(Formato::Png, &d.join("vazio.png"));
+        assert_eq!(vazio.is_err(), tipo != Tipo::Raias && tipo != Tipo::Sipoc);
+    }
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Salvar, mudar e abrir de novo pela janela; o salvamento automático grava sozinho.
+#[test]
+fn salva_sozinho_e_abre_de_novo() {
+    let d = pasta("salvar");
+    let c = d.join("a.fluxo");
+    modelos::modelo(Tipo::Raias, &t).gravar(&c).unwrap();
+    let mut app = App::new(Some(d.join("cfg.json")));
+    app.abrir(&c);
+    let mut cap = Captura::new(contexto(), vec2(1200.0, 800.0));
+    let _ = cap.quadro(vec![], |ui| app.draw(ui));
+    app.aberto
+        .as_mut()
+        .unwrap()
+        .ed
+        .mudar(|x| x.nome = "Outro nome".into());
+    for _ in 0..90 {
+        let _ = cap.quadro(vec![], |ui| app.draw(ui));
+    }
+    assert!(!app.aberto.as_ref().unwrap().sujo());
+    assert_eq!(Documento::abrir(&c).unwrap().0.nome, "Outro nome");
+    let outro = App::new(Some(d.join("cfg.json")));
+    assert_eq!(outro.config.recentes.len(), 1);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// Os exemplos do repositório são os modelos prontos em português e abrem sem conserto.
+#[test]
+fn exemplos_do_repositorio() {
+    utsim_idiomas::definir_nesta_thread(Some(Idioma::PtBr));
+    for tipo in Tipo::TODOS {
+        let c = exemplos().join(format!("{}.fluxo", tipo.chave()));
+        let d = modelos::modelo(tipo, &t);
+        if std::env::var_os("UTSIM_GRAVAR_EXEMPLOS").is_some() {
+            d.gravar(&c).unwrap();
+        }
+        let (lido, consertos) = Documento::abrir(&c).unwrap();
+        assert_eq!((lido, consertos), (d, 0), "{}", c.display());
+    }
+}

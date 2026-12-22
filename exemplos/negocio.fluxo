@@ -1,0 +1,179 @@
+{
+  "formato": 1,
+  "nome": "Comprar um equipamento",
+  "tipo": "negocio",
+  "unidade_tempo": "min",
+  "unidade_distancia": "m",
+  "formas": [
+    {
+      "id": 1,
+      "simbolo": "evento_inicio",
+      "texto": "Pedido feito",
+      "x": 20.0,
+      "y": 30.0,
+      "w": 40.0,
+      "h": 40.0
+    },
+    {
+      "id": 2,
+      "simbolo": "tarefa",
+      "texto": "Avaliar o pedido",
+      "x": 140.0,
+      "y": 20.0,
+      "w": 140.0,
+      "h": 60.0
+    },
+    {
+      "id": 3,
+      "simbolo": "desvio_exclusivo",
+      "texto": "Aprovado?",
+      "x": 350.0,
+      "y": 20.0,
+      "w": 60.0,
+      "h": 60.0
+    },
+    {
+      "id": 4,
+      "simbolo": "desvio_paralelo",
+      "x": 520.0,
+      "y": 20.0,
+      "w": 60.0,
+      "h": 60.0
+    },
+    {
+      "id": 5,
+      "simbolo": "subprocesso",
+      "texto": "Comprar do fornecedor",
+      "x": 680.0,
+      "y": 10.0,
+      "w": 140.0,
+      "h": 80.0
+    },
+    {
+      "id": 6,
+      "simbolo": "tarefa",
+      "texto": "Reservar o local",
+      "x": 680.0,
+      "y": 140.0,
+      "w": 140.0,
+      "h": 60.0
+    },
+    {
+      "id": 7,
+      "simbolo": "desvio_paralelo",
+      "x": 880.0,
+      "y": 20.0,
+      "w": 60.0,
+      "h": 60.0
+    },
+    {
+      "id": 8,
+      "simbolo": "evento_meio",
+      "texto": "Equipamento chegou",
+      "x": 1040.0,
+      "y": 30.0,
+      "w": 40.0,
+      "h": 40.0
+    },
+    {
+      "id": 9,
+      "simbolo": "tarefa",
+      "texto": "Pagar a fatura",
+      "x": 1180.0,
+      "y": 20.0,
+      "w": 140.0,
+      "h": 60.0
+    },
+    {
+      "id": 10,
+      "simbolo": "evento_fim",
+      "texto": "Compra encerrada",
+      "x": 1420.0,
+      "y": 30.0,
+      "w": 40.0,
+      "h": 40.0
+    },
+    {
+      "id": 11,
+      "simbolo": "tarefa",
+      "texto": "Avisar quem pediu",
+      "x": 480.0,
+      "y": 140.0,
+      "w": 140.0,
+      "h": 60.0
+    },
+    {
+      "id": 12,
+      "simbolo": "evento_fim",
+      "texto": "Pedido recusado",
+      "x": 730.0,
+      "y": 260.0,
+      "w": 40.0,
+      "h": 40.0
+    }
+  ],
+  "ligacoes": [
+    {
+      "id": 13,
+      "de": 1,
+      "para": 2
+    },
+    {
+      "id": 14,
+      "de": 2,
+      "para": 3
+    },
+    {
+      "id": 15,
+      "de": 3,
+      "para": 4,
+      "texto": "Sim"
+    },
+    {
+      "id": 16,
+      "de": 3,
+      "para": 11,
+      "texto": "Não"
+    },
+    {
+      "id": 17,
+      "de": 11,
+      "para": 12
+    },
+    {
+      "id": 18,
+      "de": 4,
+      "para": 5
+    },
+    {
+      "id": 19,
+      "de": 4,
+      "para": 6
+    },
+    {
+      "id": 20,
+      "de": 5,
+      "para": 7
+    },
+    {
+      "id": 21,
+      "de": 6,
+      "para": 7
+    },
+    {
+      "id": 22,
+      "de": 7,
+      "para": 8
+    },
+    {
+      "id": 23,
+      "de": 8,
+      "para": 9
+    },
+    {
+      "id": 24,
+      "de": 9,
+      "para": 10
+    }
+  ]
+}

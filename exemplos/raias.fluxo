@@ -1,0 +1,161 @@
+{
+  "formato": 1,
+  "nome": "Do pedido à entrega",
+  "tipo": "raias",
+  "unidade_tempo": "min",
+  "unidade_distancia": "m",
+  "raias": [
+    {
+      "id": 1,
+      "nome": "Cliente",
+      "altura": 140.0
+    },
+    {
+      "id": 2,
+      "nome": "Vendas",
+      "altura": 260.0
+    },
+    {
+      "id": 3,
+      "nome": "Produção",
+      "altura": 140.0
+    },
+    {
+      "id": 4,
+      "nome": "Expedição",
+      "altura": 140.0
+    }
+  ],
+  "formas": [
+    {
+      "id": 5,
+      "simbolo": "inicio",
+      "texto": "Precisa do produto",
+      "x": 40.0,
+      "y": 50.0,
+      "w": 140.0,
+      "h": 40.0
+    },
+    {
+      "id": 6,
+      "simbolo": "documento",
+      "texto": "Enviar o pedido",
+      "x": 240.0,
+      "y": 30.0,
+      "w": 160.0,
+      "h": 80.0
+    },
+    {
+      "id": 7,
+      "simbolo": "processo",
+      "texto": "Analisar o prazo",
+      "x": 460.0,
+      "y": 200.0,
+      "w": 160.0,
+      "h": 60.0
+    },
+    {
+      "id": 8,
+      "simbolo": "decisao",
+      "texto": "O prazo cabe?",
+      "x": 680.0,
+      "y": 180.0,
+      "w": 180.0,
+      "h": 100.0
+    },
+    {
+      "id": 9,
+      "simbolo": "processo",
+      "texto": "Negociar outra data",
+      "x": 920.0,
+      "y": 310.0,
+      "w": 160.0,
+      "h": 60.0
+    },
+    {
+      "id": 10,
+      "simbolo": "processo",
+      "texto": "Programar a produção",
+      "x": 920.0,
+      "y": 440.0,
+      "w": 160.0,
+      "h": 60.0
+    },
+    {
+      "id": 11,
+      "simbolo": "processo",
+      "texto": "Produzir",
+      "x": 1140.0,
+      "y": 440.0,
+      "w": 160.0,
+      "h": 60.0
+    },
+    {
+      "id": 12,
+      "simbolo": "processo",
+      "texto": "Embalar e entregar",
+      "x": 1360.0,
+      "y": 580.0,
+      "w": 160.0,
+      "h": 60.0
+    },
+    {
+      "id": 13,
+      "simbolo": "fim",
+      "texto": "Produto recebido",
+      "x": 1580.0,
+      "y": 50.0,
+      "w": 140.0,
+      "h": 40.0
+    }
+  ],
+  "ligacoes": [
+    {
+      "id": 14,
+      "de": 5,
+      "para": 6
+    },
+    {
+      "id": 15,
+      "de": 6,
+      "para": 7
+    },
+    {
+      "id": 16,
+      "de": 7,
+      "para": 8
+    },
+    {
+      "id": 17,
+      "de": 8,
+      "para": 10,
+      "texto": "Sim"
+    },
+    {
+      "id": 18,
+      "de": 8,
+      "para": 9,
+      "texto": "Não"
+    },
+    {
+      "id": 19,
+      "de": 9,
+      "para": 7
+    },
+    {
+      "id": 20,
+      "de": 10,
+      "para": 11
+    },
+    {
+      "id": 21,
+      "de": 11,
+      "para": 12
+    },
+    {
+      "id": 22,
+      "de": 12,
+      "para": 13
+    }
+  ]
+}

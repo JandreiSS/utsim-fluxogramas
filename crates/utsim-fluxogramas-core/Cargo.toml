@@ -1,0 +1,20 @@
+[package]
+name = "utsim-fluxogramas-core"
+description = "UTSim Fluxogramas (núcleo): o arquivo, as formas, as rotas das setas, o arrumar, a conferência de cada tipo, a importação de um modelo e as saídas"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "utsim_fluxogramas_core"
+path = "src/lib.rs"
+
+[dependencies]
+# Reads a UTSim model and turns it into steps, symbols, times and lanes.
+utsim-model.workspace = true
+utsim-diagram.workspace = true
+# Safe writes in a synced folder.
+utsim-pasta.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

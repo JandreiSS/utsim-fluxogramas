@@ -1,0 +1,56 @@
+# UTSim Fluxogramas
+
+Este repositório tem o **UTSim Fluxogramas**, o app que desenha e confere fluxogramas de
+processo. Ele faz parte da família UTSim: cada app tem o seu repositório, e as bibliotecas que
+os apps compartilham ficam em `utsim-familia`.
+
+O plano, com as próximas fases, está em [`docs/plano.md`](docs/plano.md). O manual de quem usa
+está em [`docs/manual/src/fluxogramas-app.md`](docs/manual/src/fluxogramas-app.md).
+
+## Onde fica cada coisa
+
+- `crates/utsim-fluxogramas-core/`: o núcleo, sem janela.
+  - `formato.rs`: o arquivo `.fluxo` (JSON) e o conserto de um arquivo com partes ruins.
+  - `forma.rs`: o contorno, as portas e o tamanho de cada símbolo.
+  - `rota.rs`: o caminho das setas em volta das formas.
+  - `arrumar.rs`: a posição automática das formas.
+  - `editor.rs`: desfazer, copiar e colar, alinhar, raias.
+  - `conferencia.rs`: os problemas de cada tipo. `carta.rs`: os totais do processo industrial.
+  - `desenho.rs`: o desenho como uma lista de traços; a tela, o PNG e o SVG pintam a mesma lista.
+  - `saida.rs`: SVG, HTML e Mermaid. `importar.rs`: do modelo do UTSim para o desenho.
+  - `modelos.rs`: o modelo pronto de cada tipo.
+- `crates/utsim-fluxogramas-app/`: a janela (egui).
+  - `app.rs`: abertura, escolha do tipo e arquivos. `mesa.rs`: mouse, teclado e zoom.
+    `paineis.rs`: ferramentas, paleta, propriedades e conferência. `pintar.rs`: os traços na
+    tela e no PNG.
+  - `tests/`: as telas e os gestos, sem abrir janela (com `UTSIM_CAPTURAS=<pasta>` grava PNG).
+- `exemplos/`: um desenho de cada tipo e dois modelos do UTSim para importar.
+- `idiomas/<língua>/fluxogramas.ftl`: os textos nas cinco línguas (pt-BR, en, es, fr, it).
+- `assets/icone/familia/`: o ícone; `fonte/fluxogramas.py` desenha os PNG e o ICO.
+
+## Compilar, rodar e verificar
+
+Precisa do Rust estável (https://rustup.rs) e do Git.
+
+```bash
+cargo run --release -p utsim-fluxogramas-app                        # abre a janela
+cargo run --release -p utsim-fluxogramas-app -- --exemplo=raias     # abre num modelo pronto
+bash scripts/verificar.sh                                           # termina com "Tudo certo"
+```
+
+`--exemplo` aceita `basico`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
+arquivo com `utsim-fluxogramas --utsim-abrir=<desenho.fluxo ou modelo.ron>`.
+
+## Mudar o núcleo da família junto com o app
+
+`bash scripts/familia-local.sh liga` usa `../utsim-familia` em vez da tag, e
+`bash scripts/familia-local.sh desliga` volta. Para trocar de tag, use
+`bash scripts/atualizar-familia.sh <tag>`. O `verificar.sh` recusa rodar com a família local
+ligada.
+
+## Regras do projeto
+
+- Não há GitHub Actions: a verificação roda na máquina, com `scripts/verificar.sh`.
+- Não cite outros softwares de simulação, estatística ou desenho pelo nome (código, docs, commits).
+- Textos da interface vêm sempre de `idiomas/`.
+- Não acrescente arquivo ou texto de licença.

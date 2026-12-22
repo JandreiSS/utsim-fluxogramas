@@ -1,0 +1,3 @@
+/target
+# Família local (scripts/familia-local.sh)
+.cargo/config.toml
