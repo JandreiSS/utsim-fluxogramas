@@ -238,13 +238,13 @@ fn ids(a: &Aberto, formas: bool) -> Vec<u32> {
         .collect()
 }
 
-fn titulo(ui: &mut egui::Ui, texto: &str) {
+pub fn titulo(ui: &mut egui::Ui, texto: &str) {
     ui.label(RichText::new(texto).strong().color(colors::HEADING));
     ui.add_space(2.0);
 }
 
 /// Um campo de texto que vira um passo só de desfazer. Devolve se o texto mudou.
-fn campo(
+pub fn campo(
     ui: &mut egui::Ui,
     ed: &mut Editor,
     rotulo: &str,
@@ -326,6 +326,17 @@ fn da_forma(ui: &mut egui::Ui, ed: &mut Editor, id: u32) {
         ];
         ui.horizontal(|ui| medida(ui, &rotulos[0], &mut tempo));
         ui.horizontal(|ui| medida(ui, &rotulos[1], &mut dist));
+        ui.horizontal(|ui| {
+            campo(ui, ed, tx("prop-quantidade"), 1, |d| {
+                d.forma_mut(id).map(|f| &mut f.quantidade)
+            })
+        });
+        ui.horizontal(|ui| {
+            campo(ui, ed, tx("prop-obs"), 1, |d| {
+                d.forma_mut(id).map(|f| &mut f.obs)
+            })
+        });
+        let Some(f) = ed.doc.forma(id) else { return };
         let bom = |v: Option<f64>| v.map(|x| if x.is_finite() { x.max(0.0) } else { 0.0 });
         let (tempo, dist) = (bom(tempo), bom(dist));
         if (tempo, dist) != (f.tempo, f.distancia) {
@@ -544,6 +555,10 @@ fn curto(s: &str) -> String {
 fn totais(ui: &mut egui::Ui, d: &Documento) {
     let c = carta::carta(d);
     titulo(ui, tx("carta-titulo"));
+    if let Some(v) = c.valor() {
+        let pct = num((1000.0 * v).round() / 10.0);
+        ui.label(fx("carta-valor", &[("pct", vx(&pct))]));
+    }
     egui::Grid::new("totais")
         .num_columns(4)
         .spacing([12.0, 4.0])
@@ -566,10 +581,6 @@ fn totais(ui: &mut egui::Ui, d: &Documento) {
             ui.strong(num(c.distancia));
             ui.end_row();
         });
-    if let Some(v) = c.valor() {
-        let pct = num((1000.0 * v).round() / 10.0);
-        ui.label(fx("carta-valor", &[("pct", vx(&pct))]));
-    }
     if c.sem_tempo > 0 {
         let s = fx("carta-minimo", &[("n", vx(&c.sem_tempo))]);
         ui.label(RichText::new(s).small().weak());

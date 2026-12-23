@@ -1,5 +1,5 @@
 {
-  "formato": 1,
+  "formato": 2,
   "nome": "Atender um pedido",
   "tipo": "basico",
   "unidade_tempo": "min",

@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui::{Context, vec2};
 use utsim_fluxogramas_app::app::Formato;
+use utsim_fluxogramas_app::relatorio::Folha;
 use utsim_fluxogramas_app::texto::t;
 use utsim_fluxogramas_app::{App, Tela};
 use utsim_fluxogramas_core::conferencia::{self, Peso};
@@ -217,6 +218,59 @@ fn salva_sozinho_e_abre_de_novo() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// A folha de análise na tela, com e sem comparação, e os três arquivos dela.
+#[test]
+fn folha_de_analise() {
+    let d = pasta("folha");
+    modelos::modelo(Tipo::Industrial, &t)
+        .gravar(&d.join("atual.fluxo"))
+        .unwrap();
+    let mut app = App::new(None);
+    app.abrir(&d.join("atual.fluxo"));
+    app.aberto.as_mut().unwrap().nas_folhas = true;
+    tela(&mut app, "folha");
+    let mut proposto = modelos::industrial_proposto(&t);
+    proposto.estudo.comparar = "atual.fluxo".into();
+    proposto.estudo.autor = "Equipe de métodos".into();
+    proposto.gravar(&d.join("proposto.fluxo")).unwrap();
+    app.abrir(&d.join("proposto.fluxo"));
+    app.aberto.as_mut().unwrap().nas_folhas = true;
+    tela(&mut app, "folha_comparada");
+    let a = app.aberto.as_ref().unwrap();
+    assert_eq!(a.outro.erro, None);
+    assert!(a.outro.doc.is_some() && !a.sujo());
+    for f in Folha::TODAS {
+        let c = d.join(format!("folha.{}", f.extensao()));
+        app.exportar_folha_em(f, &c).unwrap();
+        let bytes = std::fs::read(&c).unwrap();
+        assert!(bytes.len() > 2000);
+        if let Some(p) = std::env::var_os("UTSIM_CAPTURAS") {
+            std::fs::write(PathBuf::from(p).join(c.file_name().unwrap()), bytes).unwrap();
+        }
+    }
+    // Sem o outro arquivo, a folha sai sozinha e o painel diz por quê.
+    std::fs::remove_file(d.join("atual.fluxo")).unwrap();
+    tela(&mut app, "folha_sem_o_outro");
+    let a = app.aberto.as_ref().unwrap();
+    assert!(a.outro.erro.is_some() && a.outro.doc.is_none());
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// O método proposto nasce como cópia do atual, já ligado a ele e por salvar.
+#[test]
+fn cria_o_proposto_a_partir_do_atual() {
+    let d = pasta("proposto");
+    let c = d.join("atual.fluxo");
+    modelos::modelo(Tipo::Industrial, &t).gravar(&c).unwrap();
+    let mut app = App::new(None);
+    app.criar_proposto(&c);
+    let a = app.aberto.as_ref().unwrap();
+    assert!(a.sujo() && a.caminho.is_none());
+    assert_eq!(a.ed.doc.estudo.comparar, c.display().to_string());
+    assert_eq!(a.ed.doc.formas.len(), 10);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// Os exemplos do repositório são os modelos prontos em português e abrem sem conserto.
 #[test]
 fn exemplos_do_repositorio() {
@@ -230,4 +284,11 @@ fn exemplos_do_repositorio() {
         let (lido, consertos) = Documento::abrir(&c).unwrap();
         assert_eq!((lido, consertos), (d, 0), "{}", c.display());
     }
+    let c = exemplos().join("industrial_proposto.fluxo");
+    let mut d = modelos::industrial_proposto(&t);
+    d.estudo.comparar = "industrial.fluxo".into();
+    if std::env::var_os("UTSIM_GRAVAR_EXEMPLOS").is_some() {
+        d.gravar(&c).unwrap();
+    }
+    assert_eq!(Documento::abrir(&c).unwrap(), (d, 0));
 }

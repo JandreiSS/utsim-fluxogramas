@@ -43,6 +43,7 @@ pub enum Traco {
 pub enum Ancora {
     Esquerda,
     Meio,
+    Direita,
 }
 
 /// As cores do papel claro (saídas) e do escuro.
@@ -490,6 +491,7 @@ pub fn limites(tracos: &[Traco]) -> Option<Ret> {
                 let x0 = match ancora {
                     Ancora::Esquerda => *x,
                     Ancora::Meio => x - w / 2.0,
+                    Ancora::Direita => x - w,
                 };
                 por(Ret::novo(x0, y - tam * 0.7, w, tam * 1.4));
             }

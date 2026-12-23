@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use eframe::egui::{self, Color32, RichText};
 use utsim_fluxogramas_core::conferencia::{self, Achado};
 use utsim_fluxogramas_core::desenho::{self, Estilo, Paleta};
-use utsim_fluxogramas_core::formato::EXTENSAO;
+use utsim_fluxogramas_core::formato::{EXTENSAO, Metodo};
 use utsim_fluxogramas_core::{
     Documento, Editor, ErroArquivo, Rota, Tipo, importar, modelos, rota, saida,
 };
@@ -17,6 +17,7 @@ use utsim_ui_tema::documento::{self, Clique, Evento, Guarda, Pedido, Situacao};
 
 use crate::config::Config;
 use crate::mesa::Mesa;
+use crate::relatorio::{self, Folha, Outro};
 use crate::texto::{decimal, fx, nome_tipo, t, tx, vx};
 
 /// A cor do app: ouro. A mesma do lançador.
@@ -38,6 +39,8 @@ pub enum Depois {
     Novo(Tipo, bool),
     Abrir(PathBuf),
     Importar(PathBuf, Tipo),
+    /// Copia o desenho deste arquivo como método proposto.
+    Proposto(PathBuf),
 }
 
 /// Uma saída do desenho.
@@ -85,6 +88,10 @@ pub struct Aberto {
     /// Algumas rotas foram refeitas só em parte, durante um arrasto.
     parcial: bool,
     pub mesa: Mesa,
+    /// Mostra as folhas do relatório no lugar da mesa.
+    pub nas_folhas: bool,
+    /// O desenho do outro método, para comparar.
+    pub outro: Outro,
     /// Quando o desenho mudou pela última vez, para o salvamento automático.
     mudou_em: f64,
     /// O documento que o salvamento automático não conseguiu gravar.
@@ -103,6 +110,8 @@ impl Aberto {
             calculado: None,
             parcial: false,
             mesa: Mesa::default(),
+            nas_folhas: false,
+            outro: Outro::default(),
             mudou_em: 0.0,
             falhou: None,
         }
@@ -397,6 +406,77 @@ impl App {
         }
     }
 
+    /// Grava a folha no caminho dado.
+    pub fn exportar_folha_em(&mut self, f: Folha, caminho: &Path) -> Result<(), String> {
+        let Some(a) = &mut self.aberto else {
+            return Ok(());
+        };
+        a.ed.terminar();
+        a.outro
+            .atualizar(&a.ed.doc.estudo.comparar, a.caminho.as_deref());
+        let bytes = relatorio::bytes(a, f)?;
+        utsim_pasta::write_replace(caminho, &bytes).map_err(|e| e.to_string())
+    }
+
+    pub fn exportar_folha(&mut self, f: Folha) {
+        let filtro = Filtro {
+            nome: f.nome(),
+            extensoes: match f {
+                Folha::Pdf => &["pdf"],
+                Folha::Html => &["html"],
+                Folha::Planilha => &["xlsx"],
+            },
+        };
+        let Some(c) = self.lugar(tx("rel-exportar"), filtro) else {
+            return;
+        };
+        match self.exportar_folha_em(f, &c) {
+            Ok(()) => self.avisar(fx("exp-feito", &[("arquivo", vx(&c.display()))]), false),
+            Err(e) => self.avisar(fx("exp-erro", &[("e", vx(&e))]), true),
+        }
+    }
+
+    /// Escolhe o desenho do outro método.
+    fn escolher_outro(&mut self) {
+        let filtro = Filtro {
+            nome: tx("app-filtro"),
+            extensoes: &[EXTENSAO],
+        };
+        let atual = self.pasta_atual();
+        let tipo = arquivos::Tipo::Abrir;
+        if let Some(c) = arquivos::procurar(tipo, tx("rel-comparar"), &[filtro], &atual)
+            && let Some(a) = &mut self.aberto
+        {
+            let guardado = relatorio::guardar(&c, a.caminho.as_deref());
+            a.ed.mudar(|d| d.estudo.comparar = guardado);
+        }
+    }
+
+    /// O proposto nasce de um atual que já está em arquivo.
+    fn pedir_proposto(&mut self) {
+        let sem_arquivo = self.aberto.as_ref().is_some_and(|a| a.caminho.is_none());
+        if sem_arquivo && !self.salvar_como() {
+            return;
+        }
+        if let Some(c) = self.aberto.as_ref().and_then(|a| a.caminho.clone()) {
+            self.pedir(Depois::Proposto(c));
+        }
+    }
+
+    pub fn criar_proposto(&mut self, atual: &Path) {
+        match Documento::abrir(atual) {
+            Ok((mut doc, _)) => {
+                doc.estudo.metodo = Metodo::Proposto;
+                doc.estudo.comparar = atual.display().to_string();
+                let mut a = Aberto::novo(doc, None);
+                a.salvo = Documento::novo(Tipo::Industrial);
+                self.por(a);
+                self.avisar(tx("rel-proposto_criado").into(), false);
+            }
+            Err(e) => self.erro("app-erro_abrir", atual, &e),
+        }
+    }
+
     /// Faz `d` já, ou depois da resposta sobre o que não foi salvo.
     pub fn pedir(&mut self, d: Depois) {
         self.gravar_automatico(None);
@@ -422,6 +502,7 @@ impl App {
             Depois::Novo(tipo, pronto) => self.novo(tipo, pronto),
             Depois::Abrir(c) => self.abrir(&c),
             Depois::Importar(c, tipo) => self.importar(&c, tipo),
+            Depois::Proposto(c) => self.criar_proposto(&c),
         }
     }
 
@@ -536,14 +617,14 @@ impl App {
                     self.config.idioma = Some(i.codigo().to_string());
                     self.gravar_config();
                 }
-                if let Some(a) = &mut self.aberto {
+                if let Some(a) = self.aberto.as_mut().filter(|a| !a.nas_folhas) {
                     a.mesa.controles_do_zoom(ui);
                 }
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     let (m, c) = match &self.mensagem {
                         Some((m, true)) => (m.as_str(), utsim_ui_tema::colors::ERROR),
                         Some((m, false)) => (m.as_str(), utsim_ui_tema::colors::TEXT_WEAK),
-                        None if self.tela == Tela::Mesa => {
+                        None if self.aberto.as_ref().is_some_and(|a| !a.nas_folhas) => {
                             (tx("app-dica_mesa"), utsim_ui_tema::colors::TEXT_WEAK)
                         }
                         None => ("", utsim_ui_tema::colors::TEXT_WEAK),
@@ -568,23 +649,44 @@ impl App {
             let agora = ui.input(|i| i.time);
             // Antes dos painéis: o Enter que termina um campo é dele, não da forma escolhida.
             a.mesa.campo_em_uso = ui.ctx().egui_wants_keyboard_input();
-            egui::Panel::left("paleta")
-                .exact_size(178.0)
-                .resizable(false)
-                .show(ui, |ui| crate::paineis::paleta(ui, a, &self.config));
-            egui::Panel::right("propriedades")
-                .default_size(300.0)
-                .min_size(240.0)
-                .max_size(460.0)
-                .show(ui, |ui| crate::paineis::direita(ui, a));
-            // Antes de desenhar, para as rotas serem as do desenho deste quadro.
-            let mexidas = a.mesa.mexidas();
-            a.atualizar(mexidas.as_ref(), agora);
-            egui::CentralPanel::default()
-                .frame(egui::Frame::NONE)
-                .show(ui, |ui| crate::mesa::mostrar(ui, a, &self.config));
-            let mexidas = a.mesa.mexidas();
-            a.atualizar(mexidas.as_ref(), agora);
+            if a.nas_folhas {
+                a.outro
+                    .atualizar(&a.ed.doc.estudo.comparar, a.caminho.as_deref());
+                let pediu = egui::Panel::right("folhas")
+                    .default_size(300.0)
+                    .min_size(240.0)
+                    .max_size(460.0)
+                    .show(ui, |ui| relatorio::painel(ui, a))
+                    .inner;
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, |ui| relatorio::previa(ui, a));
+                a.atualizar(None, agora);
+                match pediu {
+                    Some(relatorio::Pediu::Exportar(f)) => pedido = Some(Pediu::Folha(f)),
+                    Some(relatorio::Pediu::EscolherOutro) => pedido = Some(Pediu::EscolherOutro),
+                    Some(relatorio::Pediu::CriarProposto) => pedido = Some(Pediu::CriarProposto),
+                    None => {}
+                }
+            } else {
+                egui::Panel::left("paleta")
+                    .exact_size(178.0)
+                    .resizable(false)
+                    .show(ui, |ui| crate::paineis::paleta(ui, a, &self.config));
+                egui::Panel::right("propriedades")
+                    .default_size(300.0)
+                    .min_size(240.0)
+                    .max_size(460.0)
+                    .show(ui, |ui| crate::paineis::direita(ui, a));
+                // Antes de desenhar, para as rotas serem as do desenho deste quadro.
+                let mexidas = a.mesa.mexidas();
+                a.atualizar(mexidas.as_ref(), agora);
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, |ui| crate::mesa::mostrar(ui, a, &self.config));
+                let mexidas = a.mesa.mexidas();
+                a.atualizar(mexidas.as_ref(), agora);
+            }
         }
         if pedido.is_none() && !self.guarda.perguntando() {
             pedido = self.atalhos(ui.ctx());
@@ -602,6 +704,9 @@ impl App {
             }
             Some(Pediu::Automatico(l)) => self.definir_automatico(l),
             Some(Pediu::Exportar(f)) => self.exportar(f),
+            Some(Pediu::Folha(f)) => self.exportar_folha(f),
+            Some(Pediu::EscolherOutro) => self.escolher_outro(),
+            Some(Pediu::CriarProposto) => self.pedir_proposto(),
             Some(Pediu::CopiarMermaid) => {
                 if let Some(a) = &self.aberto
                     && let Some(m) = saida::mermaid(&a.ed.doc, decimal(), &t)
@@ -693,6 +798,16 @@ impl App {
                         ui.close();
                     }
                 }
+                if a.ed.doc.tipo == Tipo::Industrial {
+                    ui.separator();
+                    ui.label(RichText::new(tx("rel-folha")).small().weak());
+                    for f in Folha::TODAS {
+                        if ui.button(f.nome()).clicked() {
+                            pedido = Some(Pediu::Folha(f));
+                            ui.close();
+                        }
+                    }
+                }
                 ui.separator();
                 if ui
                     .add_enabled(mermaid, egui::Button::new(tx("exp-copiar_mermaid")))
@@ -718,7 +833,17 @@ impl App {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if crate::paineis::ferramentas(ui, a, &mut self.config) {
+            if a.ed.doc.tipo == Tipo::Industrial {
+                for (folhas, nome) in [(false, tx("rel-desenho")), (true, tx("rel-folha"))] {
+                    let r = ui.selectable_label(a.nas_folhas == folhas, nome);
+                    if r.on_hover_text(tx("rel-folha_ajuda")).clicked() {
+                        crate::mesa::fechar_escrita(a);
+                        a.nas_folhas = folhas;
+                    }
+                }
+                ui.separator();
+            }
+            if !a.nas_folhas && crate::paineis::ferramentas(ui, a, &mut self.config) {
                 pedido = Some(Pediu::Config);
             }
         });
@@ -835,6 +960,9 @@ enum Pediu {
     SalvarComo,
     Automatico(bool),
     Exportar(Formato),
+    Folha(Folha),
+    EscolherOutro,
+    CriarProposto,
     CopiarMermaid,
     Config,
 }

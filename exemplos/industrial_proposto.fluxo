@@ -1,0 +1,152 @@
+{
+  "formato": 2,
+  "nome": "Eixo usinado",
+  "tipo": "industrial",
+  "unidade_tempo": "min",
+  "unidade_distancia": "m",
+  "estudo": {
+    "produto": "Eixo de aço, 20 mm",
+    "setor": "Usinagem",
+    "metodo": "proposto",
+    "autor": "",
+    "data": "",
+    "comparar": "industrial.fluxo"
+  },
+  "formas": [
+    {
+      "id": 1,
+      "simbolo": "inicio",
+      "texto": "Barra de aço",
+      "x": 50.0,
+      "y": 0.0,
+      "w": 160.0,
+      "h": 40.0
+    },
+    {
+      "id": 2,
+      "simbolo": "armazenagem",
+      "texto": "Guardar no almoxarifado",
+      "x": 0.0,
+      "y": 80.0,
+      "w": 260.0,
+      "h": 60.0,
+      "quantidade": "1 barra"
+    },
+    {
+      "id": 3,
+      "simbolo": "transporte",
+      "texto": "Levar até a serra",
+      "x": 0.0,
+      "y": 180.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 1.0,
+      "distancia": 8.0,
+      "quantidade": "1 barra",
+      "obs": "Serra ao lado do almoxarifado"
+    },
+    {
+      "id": 4,
+      "simbolo": "operacao",
+      "texto": "Cortar a barra",
+      "x": 0.0,
+      "y": 280.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 6.0
+    },
+    {
+      "id": 6,
+      "simbolo": "operacao",
+      "texto": "Tornear o eixo",
+      "x": 0.0,
+      "y": 380.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 15.0
+    },
+    {
+      "id": 7,
+      "simbolo": "inspecao",
+      "texto": "Medir o diâmetro",
+      "x": 0.0,
+      "y": 480.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 1.5,
+      "obs": "Feito pelo operador do torno"
+    },
+    {
+      "id": 8,
+      "simbolo": "transporte",
+      "texto": "Levar à expedição",
+      "x": 0.0,
+      "y": 580.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 5.0,
+      "distancia": 48.0
+    },
+    {
+      "id": 9,
+      "simbolo": "operacao",
+      "texto": "Embalar o eixo",
+      "x": 0.0,
+      "y": 680.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 4.5
+    },
+    {
+      "id": 10,
+      "simbolo": "fim",
+      "texto": "Eixo pronto",
+      "x": 50.0,
+      "y": 780.0,
+      "w": 160.0,
+      "h": 40.0
+    }
+  ],
+  "ligacoes": [
+    {
+      "id": 11,
+      "de": 1,
+      "para": 2
+    },
+    {
+      "id": 12,
+      "de": 2,
+      "para": 3
+    },
+    {
+      "id": 13,
+      "de": 3,
+      "para": 4
+    },
+    {
+      "id": 20,
+      "de": 4,
+      "para": 6
+    },
+    {
+      "id": 16,
+      "de": 6,
+      "para": 7
+    },
+    {
+      "id": 17,
+      "de": 7,
+      "para": 8
+    },
+    {
+      "id": 18,
+      "de": 8,
+      "para": 9
+    },
+    {
+      "id": 19,
+      "de": 9,
+      "para": 10
+    }
+  ]
+}

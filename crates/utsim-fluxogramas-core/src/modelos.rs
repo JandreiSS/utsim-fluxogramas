@@ -4,7 +4,7 @@
 use crate::Traduz;
 use crate::arrumar;
 use crate::forma;
-use crate::formato::{Documento, Simbolo, Tipo};
+use crate::formato::{Documento, Metodo, Simbolo, Tipo};
 
 /// Uma forma do modelo: o apelido (e fim da chave do texto) e o símbolo.
 type Passo = (&'static str, Simbolo);
@@ -14,12 +14,14 @@ type Seta = (&'static str, &'static str, &'static str);
 /// As chaves de texto que os modelos usam (os testes conferem as línguas).
 pub fn chaves() -> Vec<String> {
     let anota = std::cell::RefCell::new(Vec::new());
+    let t = |k: &str| {
+        anota.borrow_mut().push(k.to_string());
+        k.to_string()
+    };
     for tipo in Tipo::TODOS {
-        modelo(tipo, &|k| {
-            anota.borrow_mut().push(k.to_string());
-            k.to_string()
-        });
+        modelo(tipo, &t);
     }
+    industrial_proposto(&t);
     anota.into_inner()
 }
 
@@ -132,6 +134,35 @@ fn industrial(t: Traduz<'_>) -> Documento {
         (f.tempo, f.distancia) = (tempo, dist);
         forma::ajustar(f);
     }
+    d.estudo.produto = t("mod-industrial-produto");
+    d.estudo.setor = t("mod-industrial-setor");
+    for (i, k) in [(2, "obs_levar"), (4, "obs_fila")] {
+        d.formas[i].obs = t(&format!("mod-industrial-{k}"));
+    }
+    for i in [1, 2] {
+        d.formas[i].quantidade = t("mod-industrial-lote");
+    }
+    d
+}
+
+/// O modelo industrial com o método proposto: a serra mais perto, sem a fila do torno e com a
+/// medida feita ali mesmo.
+pub fn industrial_proposto(t: Traduz<'_>) -> Documento {
+    let mut d = modelo(Tipo::Industrial, t);
+    d.estudo.metodo = Metodo::Proposto;
+    let fila = d.formas[4].id;
+    let (antes, depois) = (d.formas[3].id, d.formas[5].id);
+    d.formas.retain(|f| f.id != fila);
+    d.ligacoes.retain(|l| l.de != fila && l.para != fila);
+    d.ligar(antes, depois, "");
+    // As setas na ordem dos passos, como no modelo de onde ele veio.
+    d.ligacoes.sort_by_key(|l| l.de);
+    (d.formas[2].tempo, d.formas[2].distancia) = (Some(1.0), Some(8.0));
+    d.formas[2].obs = t("mod-industrial-obs_perto");
+    d.formas[5].tempo = Some(1.5);
+    d.formas[5].obs = t("mod-industrial-obs_medir");
+    d.formas.iter_mut().for_each(forma::ajustar);
+    arrumar::arrumar(&mut d);
     d
 }
 

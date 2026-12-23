@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::forma::{self, Lado, Ret};
 
 /// A versão do formato que este programa grava.
-pub const FORMATO: u32 = 1;
+pub const FORMATO: u32 = 2;
 /// A extensão do arquivo.
 pub const EXTENSAO: &str = "fluxo";
 /// Arquivo maior que isto não é um desenho.
@@ -276,6 +276,11 @@ pub struct Forma {
     /// Distância do passo, na unidade do documento.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub distancia: Option<f64>,
+    /// Quanto o passo leva de cada vez, como a pessoa escreve: "20 peças".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub quantidade: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub obs: String,
 }
 
 impl Forma {
@@ -291,6 +296,8 @@ impl Forma {
             h,
             tempo: None,
             distancia: None,
+            quantidade: String::new(),
+            obs: String::new(),
         };
         forma::ajustar(&mut f);
         f
@@ -348,6 +355,43 @@ fn metros() -> String {
     "m".into()
 }
 
+/// Se o desenho mostra como se faz hoje ou como se propõe fazer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Metodo {
+    #[default]
+    Atual,
+    Proposto,
+}
+
+impl Metodo {
+    pub fn chave(self) -> &'static str {
+        match self {
+            Metodo::Atual => "atual",
+            Metodo::Proposto => "proposto",
+        }
+    }
+}
+
+/// O cabeçalho da folha de análise.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Estudo {
+    pub produto: String,
+    pub setor: String,
+    pub metodo: Metodo,
+    pub autor: String,
+    pub data: String,
+    /// O arquivo do desenho do outro método; só o nome, se está na mesma pasta.
+    pub comparar: String,
+}
+
+impl Estudo {
+    fn vazio(&self) -> bool {
+        *self == Estudo::default()
+    }
+}
+
 /// O desenho inteiro.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Documento {
@@ -360,6 +404,8 @@ pub struct Documento {
     pub unidade_tempo: String,
     #[serde(default = "metros")]
     pub unidade_distancia: String,
+    #[serde(default, skip_serializing_if = "Estudo::vazio")]
+    pub estudo: Estudo,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub raias: Vec<Raia>,
     #[serde(default)]
@@ -403,6 +449,7 @@ impl Documento {
             tipo,
             unidade_tempo: minutos(),
             unidade_distancia: metros(),
+            estudo: Estudo::default(),
             raias: Vec::new(),
             formas: Vec::new(),
             ligacoes: Vec::new(),

@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 use crate::Traduz;
 use crate::carta::carta;
 use crate::desenho::{self, Ancora, Cor, Estilo, Paleta, Traco};
+use crate::folhas::Pagina;
 use crate::forma::Ret;
 use crate::formato::{Documento, Simbolo, Tipo};
 use crate::rota::Rota;
@@ -42,7 +43,14 @@ pub fn svg(doc: &Documento, rotas: &[Rota], decimal: char, t: Traduz<'_>) -> Str
         hex(e.paleta.fundo),
         n = escapar(&doc.nome),
     );
-    for t in &tracos {
+    em_svg(&tracos, &mut s);
+    s.push_str("</svg>\n");
+    s
+}
+
+/// Os traços como elementos de um `<svg>`.
+fn em_svg(tracos: &[Traco], s: &mut String) {
+    for t in tracos {
         match t {
             Traco::Poligono { pts, fundo, borda } => {
                 let f = fundo.map_or("none".into(), hex);
@@ -83,6 +91,7 @@ pub fn svg(doc: &Documento, rotas: &[Rota], decimal: char, t: Traduz<'_>) -> Str
                 let a = match ancora {
                     Ancora::Esquerda => "start",
                     Ancora::Meio => "middle",
+                    Ancora::Direita => "end",
                 };
                 let b = if *negrito { " font-weight=\"700\"" } else { "" };
                 let _ = writeln!(
@@ -96,7 +105,40 @@ pub fn svg(doc: &Documento, rotas: &[Rota], decimal: char, t: Traduz<'_>) -> Str
             }
         }
     }
-    s.push_str("</svg>\n");
+}
+
+const CSS_FOLHAS: &str = "@page{size:A4 portrait;margin:0}@page deitada{size:A4 landscape;margin:0}\
+body{margin:0;background:#e5e7eb}\
+section{width:210mm;margin:8mm auto;background:#fff;box-shadow:0 1px 6px #0003}\
+section.d{width:297mm;page:deitada}svg{display:block;width:100%;height:auto}\
+@media print{body{background:none}section{margin:0;box-shadow:none;break-after:page}\
+section:last-child{break-after:auto}}";
+
+/// As folhas A4 numa página HTML; na impressão, cada uma sai na sua folha.
+pub fn html_folhas(folhas: &[Pagina], titulo: &str, lingua: &str) -> String {
+    let mut s = format!(
+        "<!DOCTYPE html>\n<html lang=\"{}\"><head><meta charset=\"utf-8\">\
+         <title>{}</title><style>{CSS_FOLHAS}</style></head><body>\n",
+        escapar(lingua),
+        escapar(titulo),
+    );
+    for f in folhas {
+        let _ = writeln!(
+            s,
+            "<section{}><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {} {}\" \
+             font-family=\"Arial,Helvetica,'Liberation Sans',sans-serif\">",
+            if f.largura > f.altura {
+                " class=\"d\""
+            } else {
+                ""
+            },
+            f.largura,
+            f.altura
+        );
+        em_svg(&f.tracos, &mut s);
+        s.push_str("</svg></section>\n");
+    }
+    s.push_str("</body></html>\n");
     s
 }
 

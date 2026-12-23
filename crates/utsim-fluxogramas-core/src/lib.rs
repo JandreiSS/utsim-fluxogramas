@@ -10,13 +10,17 @@ pub mod carta;
 pub mod conferencia;
 pub mod desenho;
 pub mod editor;
+pub mod folhas;
 pub mod forma;
 pub mod formato;
 pub mod importar;
 pub mod modelos;
+pub mod pdf;
+pub mod planilha;
 pub mod rota;
 pub mod saida;
 pub mod texto;
+pub mod vertical;
 
 pub use editor::Editor;
 pub use forma::{Lado, Ret};

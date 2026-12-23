@@ -4,6 +4,14 @@ As mudanças deste repositório ficam registradas aqui.
 
 ## [Não lançado]
 
+### Novo
+- Folha de análise do fluxograma vertical: cabeçalho, uma linha por passo com os cinco símbolos e a linha que os liga, distância, tempo, quantidade, observações e quadro-resumo, em A4, com prévia na tela, em PDF, HTML e planilha com fórmulas.
+- Comparação do método atual com o proposto, com a economia de passos, tempo e distância; o proposto nasce de um clique.
+- Quantidade e observações em cada passo do processo.
+
+### Mudou
+- O arquivo passa ao formato 2; os desenhos da 0.1.0 abrem normalmente.
+
 ## [fl-0.1.0] - 2026-12-23
 
 ### Novo

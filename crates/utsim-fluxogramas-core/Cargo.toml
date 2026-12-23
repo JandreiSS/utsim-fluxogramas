@@ -15,6 +15,10 @@ utsim-model.workspace = true
 utsim-diagram.workspace = true
 # Safe writes in a synced folder.
 utsim-pasta.workspace = true
+# The widths of the PDF letters and the line wrapping.
+utsim-ferramentas.workspace = true
+# The .xlsx of the process chart (the same version as the other apps).
+rust_xlsxwriter = { version = "=0.102.0", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

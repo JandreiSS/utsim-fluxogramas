@@ -55,6 +55,23 @@ quiser: ela fica nas propriedades do desenho. Embaixo aparecem os totais por sí
 principal (o que segue sempre a primeira seta de cada passo; os ramos ficam de fora) e quanto
 do tempo é de operação.
 
+### A folha de análise
+
+O botão **Folha de análise**, em cima do desenho, mostra a folha do estudo de métodos, em A4:
+o cabeçalho, uma linha por passo com o símbolo marcado e a linha que liga um ao outro, e o
+quadro-resumo com passos, tempo e distância de cada símbolo.
+
+1. Preencha no painel da direita o produto, o setor, quem fez e a data, e diga se é o método
+   atual ou o proposto. A quantidade e as observações de cada passo são escritas no desenho, com
+   a forma escolhida.
+2. Exporte em **PDF**, **HTML** ou **Planilha**. Na planilha o resumo é feito com fórmulas: mude
+   um tempo e a conta acompanha.
+
+**Para comparar dois métodos**, abra o atual, clique em **Criar o método proposto**, mude o que
+quiser e salve com outro nome. O quadro-resumo passa a mostrar o atual, o proposto e a economia.
+Se os dois desenhos já existem, use **Escolher o outro desenho**. O exemplo
+`industrial_proposto.fluxo` já vem ligado ao `industrial.fluxo`.
+
 ## Conferência
 
 O painel da direita diz o que está errado ou faltando e o que fazer, por exemplo uma decisão
@@ -75,6 +92,8 @@ No menu **Exportar**:
 - **PNG** para colar em qualquer lugar;
 - **HTML** para abrir no navegador e imprimir; o processo industrial sai com a carta de processo;
 - **Mermaid**, um texto que vira diagrama em páginas e documentos. O SIPOC não tem essa saída.
+
+A folha de análise tem as suas saídas no mesmo menu.
 
 ## O arquivo
 

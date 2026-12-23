@@ -25,12 +25,15 @@ As bibliotecas que este app divide com os outros apps UTSim ficam no repositóri
   - `editor.rs`: desfazer, copiar e colar, alinhar, raias.
   - `conferencia.rs`: os problemas de cada tipo. `carta.rs`: os totais do processo industrial.
   - `desenho.rs`: o desenho como uma lista de traços; a tela, o PNG e o SVG pintam a mesma lista.
+  - `folhas.rs`: as folhas A4 (títulos, quadros, tabelas), numa lista de traços por página;
+    `pdf.rs` grava o PDF. `vertical.rs`: a folha de análise e a comparação de dois métodos;
+    `planilha.rs`: a mesma folha em planilha, com fórmulas.
   - `saida.rs`: SVG, HTML e Mermaid. `importar.rs`: do modelo do UTSim para o desenho.
   - `modelos.rs`: o modelo pronto de cada tipo.
 - `crates/utsim-fluxogramas-app/`: a janela (egui).
   - `app.rs`: abertura, escolha do tipo e arquivos. `mesa.rs`: mouse, teclado e zoom.
     `paineis.rs`: ferramentas, paleta, propriedades e conferência. `pintar.rs`: os traços na
-    tela e no PNG.
+    tela e no PNG. `relatorio.rs`: a prévia das folhas e o que vai no cabeçalho.
   - `tests/`: as telas e os gestos, sem abrir janela (com `UTSIM_CAPTURAS=<pasta>` grava PNG).
     `guia_fluxo.rs` segue o guia de uso passo a passo.
 - `exemplos/`: um desenho de cada tipo e dois modelos do UTSim para importar.

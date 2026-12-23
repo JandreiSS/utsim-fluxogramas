@@ -1,9 +1,17 @@
 {
-  "formato": 1,
+  "formato": 2,
   "nome": "Eixo usinado",
   "tipo": "industrial",
   "unidade_tempo": "min",
   "unidade_distancia": "m",
+  "estudo": {
+    "produto": "Eixo de aço, 20 mm",
+    "setor": "Usinagem",
+    "metodo": "atual",
+    "autor": "",
+    "data": "",
+    "comparar": ""
+  },
   "formas": [
     {
       "id": 1,
@@ -21,7 +29,8 @@
       "x": 0.0,
       "y": 80.0,
       "w": 260.0,
-      "h": 60.0
+      "h": 60.0,
+      "quantidade": "1 barra"
     },
     {
       "id": 3,
@@ -32,7 +41,9 @@
       "w": 260.0,
       "h": 60.0,
       "tempo": 4.0,
-      "distancia": 35.0
+      "distancia": 35.0,
+      "quantidade": "1 barra",
+      "obs": "A serra fica em outro prédio"
     },
     {
       "id": 4,
@@ -52,7 +63,8 @@
       "y": 380.0,
       "w": 260.0,
       "h": 60.0,
-      "tempo": 12.0
+      "tempo": 12.0,
+      "obs": "Há sempre peças na frente"
     },
     {
       "id": 6,

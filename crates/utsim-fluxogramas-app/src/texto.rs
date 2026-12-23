@@ -87,6 +87,9 @@ mod testes {
         }
         chaves.extend(Lado::TODOS.map(|l| format!("lado-{}", l.chave())));
         chaves.extend(Alinhar::TODOS.map(|a| format!("alinhar-{}", a.chave())));
+        for m in ["atual", "proposto", "economia"] {
+            chaves.push(format!("metodo-{m}"));
+        }
         for e in ["disco", "conteudo", "mais_novo", "grande"] {
             chaves.push(format!("erro-{e}"));
         }
@@ -101,6 +104,9 @@ mod testes {
             include_str!("app.rs"),
             include_str!("mesa.rs"),
             include_str!("paineis.rs"),
+            include_str!("relatorio.rs"),
+            include_str!("../../utsim-fluxogramas-core/src/vertical.rs"),
+            include_str!("../../utsim-fluxogramas-core/src/planilha.rs"),
             include_str!("../../utsim-fluxogramas-core/src/importar.rs"),
             include_str!("../../utsim-fluxogramas-core/src/saida.rs"),
         ];

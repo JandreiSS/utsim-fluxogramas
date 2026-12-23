@@ -7,6 +7,7 @@ pub mod config;
 pub mod mesa;
 pub mod paineis;
 pub mod pintar;
+pub mod relatorio;
 pub mod texto;
 
 pub use app::{Aberto, App, Tela};

@@ -86,6 +86,7 @@ pub fn pintar(p: &Painter, tracos: &[Traco], zoom: f32, onde: impl Fn(P) -> Pos2
                 let a = match ancora {
                     Ancora::Esquerda => Align2::LEFT_CENTER,
                     Ancora::Meio => Align2::CENTER_CENTER,
+                    Ancora::Direita => Align2::RIGHT_CENTER,
                 };
                 p.text(onde((*x, *y)), a, texto, FontId::new(tam, familia), cor(*c));
             }
