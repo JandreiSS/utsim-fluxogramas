@@ -340,7 +340,7 @@ fn embaixo(p: &Percurso, onde: P, raio: f64, folga: f64) -> Option<Embaixo> {
 /// A planta, com os passos.
 pub fn mostrar(ui: &mut egui::Ui, a: &mut Aberto) -> Option<Pediu> {
     let (area, resp) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
-    a.mapa.mesa.area = area;
+    a.mapa.mesa.por_area(area);
     let e = Estilo {
         paleta: Paleta::CLARA,
         decimal: decimal(),
@@ -351,7 +351,7 @@ pub fn mostrar(ui: &mut egui::Ui, a: &mut Aberto) -> Option<Pediu> {
         let r = a.ed.doc.mapa.quadro();
         a.mapa
             .mesa
-            .enquadrar_tudo(r.crescer(a.ed.doc.mapa.raio() * 2.0));
+            .enquadrar_tudo(r.crescer(a.ed.doc.mapa.raio() * 0.5));
     }
     let tem = a.ed.doc.mapa.tem_planta();
     if tem {

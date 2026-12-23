@@ -60,6 +60,8 @@ pub struct Mesa {
     pub enquadrar: bool,
     /// O desenho acabou de abrir: um muito grande começa num tamanho que dá para ler.
     abrindo: bool,
+    /// O último enquadramento: o tamanho da área, o centro, o zoom e se o desenho abria.
+    enquadrado: Option<(Vec2, P, f32, bool)>,
     /// Um campo dos painéis tinha o teclado no começo do quadro.
     pub campo_em_uso: bool,
     /// As formas e as setas escolhidas (os ids não se repetem entre elas).
@@ -79,6 +81,7 @@ impl Default for Mesa {
             zoom: 1.0,
             enquadrar: true,
             abrindo: true,
+            enquadrado: None,
             campo_em_uso: false,
             escolha: BTreeSet::new(),
             gesto: Gesto::Nada,
@@ -149,7 +152,22 @@ impl Mesa {
     /// Mostra o quadro inteiro.
     pub fn enquadrar_tudo(&mut self, r: Ret) {
         self.abrindo = false;
-        self.enquadrar_em(Some(r));
+        self.enquadrar_em(Some(r), 4.0);
+    }
+
+    /// Diz onde a mesa está na tela. Se a área muda de tamanho (a janela maximiza logo depois
+    /// de abrir) e a pessoa não mexeu no zoom nem na posição, o desenho se enquadra de novo.
+    pub fn por_area(&mut self, area: Rect) {
+        self.area = area;
+        if let Some((tam, centro, zoom, abrindo)) = self.enquadrado
+            && tam != area.size()
+        {
+            self.enquadrado = None;
+            if (centro, zoom) == (self.centro, self.zoom) && !self.ocupada() {
+                self.enquadrar = true;
+                self.abrindo = abrindo;
+            }
+        }
     }
 
     /// O arrasto em curso anda pela folha.
@@ -157,7 +175,7 @@ impl Mesa {
         self.gesto = Gesto::Andar;
     }
 
-    fn enquadrar_em(&mut self, r: Option<Ret>) {
+    fn enquadrar_em(&mut self, r: Option<Ret>, maior: f32) {
         self.enquadrar = false;
         let abrindo = std::mem::take(&mut self.abrindo);
         let Some(r) = r else {
@@ -167,7 +185,7 @@ impl Mesa {
         };
         let x = self.area.width() / r.largura().max(1.0) as f32;
         let y = self.area.height() / r.altura().max(1.0) as f32;
-        self.zoom = (x.min(y) * 0.96).clamp(MENOR_ZOOM, 1.25);
+        self.zoom = (x.min(y) * 0.96).clamp(MENOR_ZOOM, maior);
         self.centro = r.centro();
         if abrindo && self.zoom < LEGIVEL {
             // Do começo do desenho; o que cabe inteiro num sentido fica no meio dele.
@@ -177,6 +195,7 @@ impl Mesa {
             self.centro.0 = self.centro.0.min(r.x0 + w / z / 2.0);
             self.centro.1 = self.centro.1.min(r.y0 + h / z / 2.0);
         }
+        self.enquadrado = Some((self.area.size(), self.centro, self.zoom, abrindo));
     }
 
     /// Escolhe o alvo de um achado da conferência e o traz para o meio da tela.
@@ -268,7 +287,7 @@ fn centro_na_grade(f: &mut Forma) {
 /// Desenha a mesa e trata o mouse e o teclado.
 pub fn mostrar(ui: &mut egui::Ui, a: &mut Aberto, config: &Config) {
     let (area, resp) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
-    a.mesa.area = area;
+    a.mesa.por_area(area);
     let paleta = if config.papel_claro {
         Paleta::CLARA
     } else {
@@ -281,7 +300,7 @@ pub fn mostrar(ui: &mut egui::Ui, a: &mut Aberto, config: &Config) {
     };
     if a.mesa.enquadrar {
         let tracos = desenho::desenhar(&a.ed.doc, &a.rotas, &estilo);
-        a.mesa.enquadrar_em(desenho::limites(&tracos));
+        a.mesa.enquadrar_em(desenho::limites(&tracos), 1.25);
     }
     andar_e_ampliar(ui, &mut a.mesa, &resp);
     mouse(ui, a, &resp, config);

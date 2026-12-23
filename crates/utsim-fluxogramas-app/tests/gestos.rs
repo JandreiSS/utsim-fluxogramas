@@ -4,6 +4,7 @@ use eframe::egui::{
     Context, Event, Key, Modifiers, MouseWheelUnit, PointerButton, Pos2, TouchPhase, Vec2, pos2,
     vec2,
 };
+use utsim_fluxogramas_app::relatorio::Vista;
 use utsim_fluxogramas_app::{Aberto, App};
 use utsim_fluxogramas_core::{Lado, Simbolo, Tipo, forma};
 use utsim_ui_tema::captura::Captura;
@@ -389,4 +390,37 @@ fn o_mapa_nasce_de_um_vertical_pronto() {
     b.arrastar(vazio, vazio - vec2(80.0, 40.0));
     assert!(b.a().mapa.mesa.centro.0 > c.0 + 20.0);
     assert_eq!(b.a().ed.doc, d);
+}
+
+/// A janela nasce pequena e maximiza logo depois: a planta ocupa a área de agora, e não a do
+/// primeiro quadro. Depois que a pessoa mexe no zoom, o tamanho da janela não o muda mais.
+#[test]
+fn a_planta_ocupa_a_area_quando_a_janela_cresce() {
+    let mut b = Banco::novo(Tipo::Industrial, true);
+    let exemplo =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../exemplos/mapa.fluxo");
+    b.app.abrir(&exemplo);
+    b.a().vista = Vista::Mapa;
+    b.cap.size = vec2(960.0, 560.0);
+    b.quadro(vec![]);
+    b.quadro(vec![]);
+    let pequeno = b.a().mapa.mesa.zoom;
+    b.cap.size = vec2(2560.0, 1360.0);
+    for _ in 0..4 {
+        b.quadro(vec![]);
+    }
+    let a = b.a();
+    let (q, m) = (a.ed.doc.mapa.quadro(), &a.mapa.mesa);
+    assert!(m.zoom > pequeno * 2.0, "{} {}", m.zoom, pequeno);
+    let x = q.largura() as f32 * m.zoom / m.area.width();
+    let y = q.altura() as f32 * m.zoom / m.area.height();
+    assert!(x.max(y) > 0.9 && x.max(y) <= 1.0, "{x} {y}");
+    let meio = m.area.center();
+    b.a().mapa.mesa.ampliar(0.5, meio);
+    let z = b.a().mapa.mesa.zoom;
+    b.cap.size = vec2(1440.0, 860.0);
+    for _ in 0..4 {
+        b.quadro(vec![]);
+    }
+    assert_eq!(b.a().mapa.mesa.zoom, z);
 }

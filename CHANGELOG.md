@@ -4,9 +4,6 @@ As mudanças deste repositório ficam registradas aqui.
 
 ## [Não lançado]
 
-### Novo
-- Créditos: o botão no rodapé, ao lado da língua, abre a janela com as fontes e as bibliotecas do programa, cada uma com autoria, licença, endereço e texto da licença, nas cinco línguas, com busca e "Copiar tudo".
-
 ## [fl-0.2.0] - 2026-12-23
 
 ### Novo
@@ -17,11 +14,13 @@ As mudanças deste repositório ficam registradas aqui.
 - Fluxograma de blocos: só retângulos e setas, para a visão geral do processo, com conferência própria.
 - Relatório em todos os tipos, em A4, com prévia na tela e em PDF, HTML e planilha: o desenho, os passos, a conferência e a análise do tipo (decisões, caminhos e voltas; responsáveis e trocas de mão; as cinco colunas do SIPOC; o papel de cada bloco).
 - Mapofluxograma: os passos do fluxograma vertical em cima da planta, com o caminho, as dobras e a distância medida por uma escala de dois pontos. A planta é uma imagem PNG ou JPG, guardada no arquivo, ou a de um modelo do UTSim. Sai em PDF, HTML, planilha, PNG e SVG, e as distâncias voltam para o desenho com um clique.
+- Créditos: o botão no rodapé, ao lado da língua, abre a janela com as fontes e as bibliotecas do programa, cada uma com autoria, licença, endereço e texto da licença, nas cinco línguas, com busca e "Copiar tudo".
 - Guia de uso "Da carta de processo ao mapofluxograma", em HTML e PDF, e a planta de exemplo que ele usa.
 
 ### Mudou
 - "Processo industrial" passa a se chamar "Fluxograma vertical (carta de processo)", e as raias dizem que também são chamadas de multicolunas ou funcional.
 - O arquivo passa ao formato 2; os desenhos da 0.1.0 abrem normalmente.
+- O desenho e a planta se enquadram de novo quando a janela muda de tamanho, enquanto o zoom e a posição não forem mexidos.
 
 ## [fl-0.1.0] - 2026-12-23
 
