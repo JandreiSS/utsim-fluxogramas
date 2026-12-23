@@ -4,6 +4,9 @@ As mudanças deste repositório ficam registradas aqui.
 
 ## [Não lançado]
 
+### Novo
+- Créditos: o botão no rodapé, ao lado da língua, abre a janela com as fontes e as bibliotecas do programa, cada uma com autoria, licença, endereço e texto da licença, nas cinco línguas, com busca e "Copiar tudo".
+
 ## [fl-0.2.0] - 2026-12-23
 
 ### Novo

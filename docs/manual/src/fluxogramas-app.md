@@ -152,3 +152,9 @@ A folha de análise, o mapofluxograma e o relatório têm as suas saídas no mes
 
 Cada desenho é um arquivo `.fluxo`, em texto. Depois do primeiro salvamento, as mudanças são
 gravadas sozinhas; desligue na barra de cima, se preferir.
+
+## Créditos
+
+O botão **Créditos**, no rodapé, ao lado da língua, abre a lista das fontes e das bibliotecas
+que o programa usa, com a autoria, a licença, o endereço e o texto da licença. Há busca, e
+**Copiar tudo** leva a lista para a área de transferência. Esc fecha.

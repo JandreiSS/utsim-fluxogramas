@@ -22,7 +22,7 @@ utsim-idiomas.workspace = true
 # The settings file of the user (`utsim_pasta::config`): language and recent files.
 utsim-pasta.workspace = true
 # The family's look, opening screen and native file picker. `captura` paints the PNG export.
-utsim-ui-tema = { workspace = true, features = ["familia", "arquivos", "abertura", "captura"] }
+utsim-ui-tema = { workspace = true, features = ["familia", "arquivos", "abertura", "captura", "creditos"] }
 serde.workspace = true
 # Same egui as the other apps, so Cargo.lock keeps one egui. Light: glow renderer only.
 eframe = { version = "=0.36.2", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }

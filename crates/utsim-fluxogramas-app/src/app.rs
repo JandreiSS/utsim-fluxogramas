@@ -17,6 +17,7 @@ use utsim_fluxogramas_core::{
 };
 use utsim_ui_tema::abertura::{self, Abertura, Acao, Escolha, Onde, Recente, Rotulos, Simbolo};
 use utsim_ui_tema::arquivos::{self, Filtro};
+use utsim_ui_tema::creditos::Creditos;
 use utsim_ui_tema::documento::{self, Clique, Evento, Guarda, Pedido, Situacao};
 
 use crate::config::Config;
@@ -165,7 +166,12 @@ pub struct App {
     /// A última mensagem do rodapé e se é um erro.
     pub mensagem: Option<(String, bool)>,
     titulo: String,
+    /// A janela Créditos: o botão fica no rodapé, ao lado da língua.
+    pub creditos: Creditos,
 }
+
+/// As bibliotecas do executável, geradas por `scripts/creditos.sh`.
+pub const CREDITOS: &str = include_str!("../creditos.json");
 
 impl App {
     pub fn new(arquivo_config: Option<PathBuf>) -> App {
@@ -186,6 +192,7 @@ impl App {
             importando: None,
             mensagem: None,
             titulo: String::new(),
+            creditos: Creditos::novo(crate::TITULO, CREDITOS),
         }
     }
 
@@ -694,6 +701,7 @@ impl App {
             }
             Tela::Mesa => self.mesa(ui),
         }
+        self.creditos.janela(&ctx, &[]);
         self.gravar_automatico(Some(agora));
         if let Some(a) = &self.aberto {
             if a.automatico && a.caminho.is_some() && a.sujo() {
@@ -713,7 +721,7 @@ impl App {
         }
     }
 
-    /// O rodapé: a mensagem, o zoom e a língua.
+    /// O rodapé: a mensagem, o zoom, os créditos e a língua.
     fn rodape(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -723,6 +731,7 @@ impl App {
                     self.config.idioma = Some(i.codigo().to_string());
                     self.gravar_config();
                 }
+                self.creditos.botao(ui);
                 match &mut self.aberto {
                     Some(a) if a.vista == Vista::Desenho => a.mesa.controles_do_zoom(ui),
                     Some(a) if a.vista == Vista::Mapa => a.mapa.mesa.controles_do_zoom(ui),
@@ -923,8 +932,6 @@ impl App {
                         ui.close();
                     }
                 }
-                // Lugar reservado: "Créditos" entra aqui, no fim do menu, com a janela comum
-                // da família (v0.27.0) e a lista de `docs/creditos.md`.
             });
             ui.menu_button(tx("exp-menu"), |ui| {
                 let mermaid = a.ed.doc.tipo != Tipo::Sipoc;

@@ -25,5 +25,6 @@ de métodos publicados, que não pedem atribuição; ficam aqui como referência
   Understanding of Hierarchical System Structures", *IEEE Transactions on Systems, Man, and
   Cybernetics* 11(2), 1981.
 
-As bibliotecas Rust estão no `Cargo.lock`. As fontes e os ícones da interface vêm da família
-(`utsim-ui-tema`) e entram na lista da família.
+As fontes e as bibliotecas Rust estão na janela Créditos do app. A lista das bibliotecas é
+`crates/utsim-fluxogramas-app/creditos.json`, gerada por `bash scripts/creditos.sh`: rode-o
+quando mudar uma dependência.
