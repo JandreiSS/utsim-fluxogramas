@@ -79,6 +79,8 @@ fn a_distancia_sai_da_escala_e_das_dobras() {
     mapa::usar_distancias(&mut d);
     assert_eq!(d.forma(b).unwrap().distancia, Some(35.0));
     let p = mapa::percurso(&d);
+    // O transporte vai para o meio do trecho mais comprido, longe da dobra.
+    assert_eq!(p.postos[1].2, (400.0, 300.0));
     assert!(mapa::diferentes(&d, &p).is_empty() && mapa::avisos(&d, &p, &t).is_empty());
     // Mover o transporte divide o caminho em dois, e a distância é a soma.
     d.mapa.dobras.clear();

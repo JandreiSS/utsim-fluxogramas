@@ -84,6 +84,15 @@ fn comprimento(pts: &[P]) -> f64 {
     pts.windows(2).map(|p| dist(p[0], p[1])).sum()
 }
 
+/// O meio do trecho reto mais comprido: longe das dobras.
+fn no_maior(pts: &[P]) -> P {
+    let tam = |w: &&[P]| dist(w[0], w[1]);
+    match pts.windows(2).max_by(|a, b| tam(a).total_cmp(&tam(b))) {
+        Some(w) => ((w[0].0 + w[1].0) / 2.0, (w[0].1 + w[1].1) / 2.0),
+        None => pts[0],
+    }
+}
+
 /// O ponto a `d` do começo da linha.
 fn ao_longo(pts: &[P], mut d: f64) -> P {
     for p in pts.windows(2) {
@@ -222,7 +231,11 @@ pub fn percurso(doc: &Documento) -> Percurso {
             let total = comprimento(&pts);
             let d = e.map(|e| total * e);
             for (k, (x, n)) in meio.iter().enumerate() {
-                let p = ao_longo(&pts, total * (k + 1) as f64 / (meio.len() + 1) as f64);
+                let p = if meio.len() == 1 {
+                    no_maior(&pts)
+                } else {
+                    ao_longo(&pts, total * (k + 1) as f64 / (meio.len() + 1) as f64)
+                };
                 r.postos.push((x.id, *n, p, false));
             }
             // Lado a lado é o mesmo posto, não um movimento.

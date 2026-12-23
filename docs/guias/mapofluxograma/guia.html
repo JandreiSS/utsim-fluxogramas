@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTSim Fluxogramas: da carta de processo ao mapofluxograma</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 11pt/1.45 "Segoe UI", system-ui, sans-serif; color: #1c2330; background: #fff; max-width: 178mm; margin: 0 auto; padding: 0; }
+h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 2mm; }
+h2 { font-size: 15pt; margin: 8mm 0 2mm; padding-top: 2mm; border-top: 2px solid #D9A514; break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+.sub { color: #55607a; font-size: 12pt; margin-bottom: 5mm; }
+ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 1.2mm; }
+figure { margin: 3mm 0; break-inside: avoid; }
+figure img { display: block; max-width: 100%; border-radius: 3px; }
+.ver { background: #eaf6ee; border-left: 4px solid #2f8f4e; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.nota { background: #f2f4f9; border-left: 4px solid #8a95ad; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.n { display: inline-block; min-width: 5mm; height: 5mm; line-height: 5mm; border-radius: 50%; background: #ff8a1f; color: #000; text-align: center; font-size: 9pt; font-weight: 600; }
+.pagina { break-before: page; border-top: 0; margin-top: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; }
+th, td { border: 1px solid #b9c1d1; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th { background: #eef2fb; font-size: 10pt; }
+.linhas td { height: 10.5mm; }
+.caixa { border: 1px solid #b9c1d1; height: 27mm; margin: 1mm 0 4mm; }
+.junto { break-inside: avoid; }
+@media screen { body { padding: 10mm 5mm; } }
+</style>
+</head>
+<body>
+
+<h1>Da carta de processo ao mapofluxograma</h1>
+<p class="sub">Guia do UTSim Fluxogramas 0.2.0 para estudar por onde o material anda</p>
+
+<p>Você vai estudar a fabricação de um eixo, da barra guardada no almoxarifado até o eixo embalado. Ao terminar, você terá:</p>
+<ul>
+<li>a <strong>folha de análise</strong> do processo, com os símbolos marcados e o resumo de tempo e distância;</li>
+<li>o <strong>mapofluxograma</strong>: os mesmos passos em cima da planta da oficina, com a distância medida;</li>
+<li>um <strong>relatório</strong> em PDF com tudo isso;</li>
+<li>a comparação do método atual com um método proposto.</li>
+</ul>
+<p>Os números em laranja nas figuras são os dos passos. Errou? <strong>Ctrl+Z</strong> desfaz. Deixe à mão a pasta <strong>exemplos</strong>, que vem com este guia.</p>
+
+<h2>1. Abra o processo do eixo</h2>
+<ol>
+<li>Clique em <strong>Novo desenho</strong>. No cartão "Fluxograma vertical (carta de processo)", clique em <strong>Modelo pronto</strong>.</li>
+<li>Olhe a forma <strong>Levar até a serra</strong> <span class="n">1</span>: ela tem o tempo (4 min) e a distância (35 m).</li>
+</ol>
+<figure><img src="imagens/1_vertical.png" alt="O fluxograma vertical do eixo usinado" style="width:140mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> dez formas numa coluna. Em cima do desenho há quatro botões: Desenho, Folha de análise <span class="n">2</span>, Mapofluxograma <span class="n">3</span> e Relatório.</p>
+<p class="nota">No seu processo, clique em cada forma e escreva o tempo, a distância, a quantidade e a observação no painel da direita.</p>
+
+<div class="junto">
+<h2>2. Veja a folha de análise</h2>
+<ol>
+<li>Clique em <strong>Folha de análise</strong>.</li>
+<li>No painel da direita, escreva o seu nome em <strong>Feito por</strong> <span class="n">1</span> e aperte Enter.</li>
+<li>Para guardar a folha, clique em <strong>PDF</strong> <span class="n">2</span>, escolha a pasta e confirme.</li>
+</ol>
+<figure><img src="imagens/2_folha.png" alt="A folha de análise e o painel com o cabeçalho" style="width:140mm"></figure>
+</div>
+<p class="ver"><strong>Você deve ver:</strong> uma linha por passo, com o símbolo dele marcado e uma linha que liga um ao outro. O quadro-resumo diz que 2 passos são de transporte e somam 83 m.</p>
+<p class="nota">Quanto mais a linha vai e volta entre as colunas, mais o trabalho troca de natureza. Procure as esperas e os transportes: são os primeiros candidatos a sair.</p>
+
+<h2>3. Ponha a planta</h2>
+<ol>
+<li>Clique em <strong>Mapofluxograma</strong>. Os passos já estão na lista da esquerda; não é preciso digitar nada.</li>
+<li>Clique em <strong>Escolher a imagem</strong> <span class="n">1</span> e abra <strong>planta_da_oficina.png</strong>, da pasta exemplos.</li>
+</ol>
+<figure><img src="imagens/3_sem_planta.png" alt="O mapofluxograma ainda sem a planta" style="width:130mm"></figure>
+<p class="nota">No seu estudo, use uma imagem da planta em PNG ou JPG. Uma foto de um desenho à mão também serve, se foi tirada de frente.</p>
+
+<div class="junto">
+<h2>4. Marque a escala</h2>
+<p>A escala diz ao programa quanto cada pedaço da imagem mede de verdade.</p>
+<ol>
+<li>No painel da direita, clique em <strong>Marcar a escala</strong>.</li>
+<li>Clique numa ponta da barra de 10 m <span class="n">1</span>, embaixo da planta, e depois na outra ponta <span class="n">2</span>.</li>
+<li>Clique no número ao lado de "A linha vermelha mede" <span class="n">3</span>, digite <strong>10</strong> e aperte Enter.</li>
+</ol>
+<figure><img src="imagens/4_escala.png" alt="As duas pontas da barra e a medida escrita" style="width:140mm"></figure>
+</div>
+<p class="nota">Sem uma barra na planta, use as pontas de uma parede que você mediu. Quanto mais longe um ponto do outro, melhor a medida.</p>
+
+<h2>5. Ponha os passos</h2>
+<ol>
+<li>Leia o pedido no alto da planta <span class="n">1</span> e clique no lugar onde o passo acontece <span class="n">2</span>.</li>
+<li>Repita para os seis passos:</li>
+</ol>
+<table>
+<tr><th style="width:45%">Passo</th><th>Onde clicar</th></tr>
+<tr><td>Guardar no almoxarifado</td><td>no meio do Almoxarifado</td></tr>
+<tr><td>Cortar a barra</td><td>na Serra, à direita</td></tr>
+<tr><td>Esperar o torno, Tornear o eixo, Medir o diâmetro</td><td>no Torno, um ao lado do outro</td></tr>
+<tr><td>Embalar o eixo</td><td>no meio da Expedição</td></tr>
+</table>
+<figure><img src="imagens/5_passos.png" alt="O pedido no alto e o lugar do segundo passo" style="width:140mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> os símbolos numerados e o caminho em azul. O programa não pede os transportes: ele os põe no meio do caminho entre dois passos.</p>
+<p class="nota">Clicou no lugar errado? Arraste o símbolo.</p>
+
+<h2>6. Faça o caminho passar pelo corredor</h2>
+<p>Ninguém atravessa parede. Dobre as duas linhas compridas:</p>
+<ol>
+<li>Aperte o botão do mouse na linha que sai do almoxarifado, longe do símbolo, e puxe até o canto de baixo <span class="n">1</span>.</li>
+<li>Faça o mesmo com a linha que vai para a expedição: puxe até o canto de cima <span class="n">2</span>.</li>
+</ol>
+<figure><img src="imagens/6_dobras.png" alt="O caminho com as duas dobras e a distância" style="width:140mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> uma bolinha em cada dobra e, em <strong>Distância</strong> <span class="n">3</span>, um total perto de 83 m. Pequenas diferenças vêm de onde você clicou.</p>
+<ol start="3">
+<li>Se aparecer <strong>Usar estas distâncias no desenho</strong>, clique. O programa escreve nos transportes a distância medida na planta, e a folha de análise acompanha.</li>
+</ol>
+<p class="nota">Dois cliques numa bolinha tiram a dobra. O painel também avisa quando o material anda e não há um transporte no desenho.</p>
+
+<h2>7. Gere o relatório</h2>
+<ol>
+<li>Clique em <strong>Relatório</strong> <span class="n">1</span>. Ele junta o desenho, a folha de análise, o mapofluxograma e a conferência.</li>
+<li>Clique em <strong>PDF</strong> <span class="n">2</span>, escolha a pasta e confirme.</li>
+</ol>
+<figure><img src="imagens/7_relatorio.png" alt="O relatório pronto para exportar" style="width:140mm"></figure>
+<p class="nota">Para pôr só o mapa num trabalho, volte ao <strong>Mapofluxograma</strong> e use o menu <strong>Exportar</strong>, em PNG ou SVG.</p>
+
+<div class="junto">
+<h2>8. Compare com um método proposto</h2>
+<ol>
+<li>Clique em <strong>Início</strong>. Se quiser guardar o que fez, salve; se não, clique em <strong>Não salvar</strong>.</li>
+<li>Clique em <strong>Abrir um desenho</strong> e escolha <strong>industrial_proposto.fluxo</strong>, da pasta exemplos.</li>
+<li>Clique em <strong>Folha de análise</strong>.</li>
+</ol>
+<figure><img src="imagens/8_comparar.png" alt="O quadro-resumo com o atual, o proposto e a economia" style="width:140mm"></figure>
+</div>
+<p class="ver"><strong>Você deve ver:</strong> no quadro-resumo, o método atual, o proposto e a economia de passos, tempo e distância. Neste exemplo a serra foi para perto do almoxarifado e a espera do torno acabou.</p>
+<p class="nota">No seu estudo, abra o método atual já salvo, clique em <strong>Criar o método proposto</strong> na folha de análise, mude o que quiser e salve com outro nome. Os dois ficam ligados.</p>
+
+<h2 class="pagina">Para quem está testando</h2>
+<p>Anote enquanto usa, mesmo o que parecer pequeno. Se você travou, é o programa que precisa melhorar.</p>
+<table>
+<tr><th style="width:50%">Nome e função</th><th>Data</th></tr>
+<tr class="linhas"><td></td><td></td></tr>
+</table>
+<p><strong>Onde travei</strong></p>
+<table class="linhas">
+<tr><th style="width:18%">Passo (1 a 8)</th><th style="width:41%">O que eu tentei fazer</th><th>O que aconteceu</th></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+</table>
+<p><strong>O que faltou</strong> para eu usar isto no meu estudo</p>
+<div class="caixa"></div>
+<p><strong>Cheguei ao relatório?</strong> &nbsp; ☐ sim, sozinho &nbsp;&nbsp; ☐ sim, com ajuda &nbsp;&nbsp; ☐ não, parei no passo ____</p>
+
+</body>
+</html>

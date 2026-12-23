@@ -32,7 +32,7 @@ th { background: #eef2fb; font-size: 10pt; }
 <body>
 
 <h1>Do primeiro símbolo à página impressa</h1>
-<p class="sub">Guia do UTSim Fluxogramas 0.1.0 para quem nunca abriu o programa</p>
+<p class="sub">Guia do UTSim Fluxogramas 0.2.0 para quem nunca abriu o programa</p>
 
 <p>Você vai desenhar o que acontece quando uma máquina para por defeito. Ao terminar, você terá:</p>
 <ul>
@@ -49,7 +49,10 @@ th { background: #eef2fb; font-size: 10pt; }
 <table>
 <tr><th style="width:32%">Tipo</th><th>Use quando quiser mostrar</th></tr>
 <tr><td>Fluxograma básico</td><td>os passos e as decisões de um trabalho, do início ao fim</td></tr>
+<tr><td>Fluxograma horizontal</td><td>o mesmo do básico, da esquerda para a direita</td></tr>
+<tr><td>Fluxograma de blocos</td><td>a visão geral do processo, só com retângulos e setas</td></tr>
 <tr><td>Fluxograma vertical (carta de processo)</td><td>o caminho de uma peça na fábrica, com o tempo e a distância de cada passo</td></tr>
+<tr><td>Mapofluxograma</td><td>os passos do vertical em cima da planta, com o caminho e a distância</td></tr>
 <tr><td>Raias por responsável</td><td>quem faz cada passo e onde o trabalho troca de mãos</td></tr>
 <tr><td>Processo de negócio</td><td>um processo com esperas, prazos e caminhos que andam ao mesmo tempo</td></tr>
 <tr><td>SIPOC</td><td>o processo inteiro numa folha: fornecedores, entradas, etapas, saídas e clientes</td></tr>
@@ -61,7 +64,7 @@ th { background: #eef2fb; font-size: 10pt; }
 <li>No cartão "Fluxograma básico", clique em <strong>Em branco</strong> <span class="n">2</span>.</li>
 </ol>
 <figure><img src="imagens/1_abertura.png" alt="A abertura, com Novo desenho marcado" style="width:110mm"></figure>
-<figure><img src="imagens/2_tipos.png" alt="Os cinco tipos de desenho, com Em branco marcado" style="width:112mm"></figure>
+<figure><img src="imagens/2_tipos.png" alt="Os tipos de desenho, com Em branco marcado" style="width:112mm"></figure>
 <p class="ver"><strong>Você deve ver:</strong> uma folha vazia, com os símbolos à esquerda e o aviso "Arraste um símbolo da esquerda para cá".</p>
 
 <h2>2. Ponha os passos na folha</h2>
@@ -152,9 +155,10 @@ th { background: #eef2fb; font-size: 10pt; }
 <h2>8. Veja os outros tipos</h2>
 <p>Junto com este guia vem a pasta <strong>exemplos</strong>. Clique em <strong>Início</strong>. O programa pergunta sobre o eixo usinado, que você mudou: clique em <strong>Não salvar</strong>. Depois clique em <strong>Abrir um desenho</strong> e escolha um destes:</p>
 <ul>
-<li><strong>basico.fluxo</strong>, <strong>industrial.fluxo</strong>, <strong>raias.fluxo</strong>, <strong>negocio.fluxo</strong> e <strong>sipoc.fluxo</strong>: um de cada tipo. Os largos abrem pelo começo; clique em <strong>Ver tudo</strong>, embaixo, para ver o desenho inteiro.</li>
+<li><strong>basico.fluxo</strong>, <strong>horizontal.fluxo</strong>, <strong>blocos.fluxo</strong>, <strong>industrial.fluxo</strong>, <strong>mapa.fluxo</strong>, <strong>raias.fluxo</strong>, <strong>negocio.fluxo</strong> e <strong>sipoc.fluxo</strong>: um de cada tipo. Os largos abrem pelo começo; clique em <strong>Ver tudo</strong>, embaixo, para ver o desenho inteiro.</li>
 <li><strong>celula_com_operadores.ron</strong> e <strong>aprovacao_de_compras.ron</strong>: modelos do simulador UTSim. Abra por <strong>Importar um modelo do UTSim</strong> e escolha em que tipo eles viram.</li>
 </ul>
+<p>Em qualquer tipo, o botão <strong>Relatório</strong>, em cima do desenho, mostra as folhas prontas para imprimir. O guia <strong>Da carta de processo ao mapofluxograma</strong> continua daqui.</p>
 
 <h2 class="pagina">Para quem está testando</h2>
 <p>Anote enquanto usa, mesmo o que parecer pequeno. Não há resposta errada: se você travou, é o programa que precisa melhorar.</p>

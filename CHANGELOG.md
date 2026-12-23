@@ -4,6 +4,8 @@ As mudanças deste repositório ficam registradas aqui.
 
 ## [Não lançado]
 
+## [fl-0.2.0] - 2026-12-23
+
 ### Novo
 - Folha de análise do fluxograma vertical: cabeçalho, uma linha por passo com os cinco símbolos e a linha que os liga, distância, tempo, quantidade, observações e quadro-resumo, em A4, com prévia na tela, em PDF, HTML e planilha com fórmulas.
 - Comparação do método atual com o proposto, com a economia de passos, tempo e distância; o proposto nasce de um clique.
@@ -12,6 +14,7 @@ As mudanças deste repositório ficam registradas aqui.
 - Fluxograma de blocos: só retângulos e setas, para a visão geral do processo, com conferência própria.
 - Relatório em todos os tipos, em A4, com prévia na tela e em PDF, HTML e planilha: o desenho, os passos, a conferência e a análise do tipo (decisões, caminhos e voltas; responsáveis e trocas de mão; as cinco colunas do SIPOC; o papel de cada bloco).
 - Mapofluxograma: os passos do fluxograma vertical em cima da planta, com o caminho, as dobras e a distância medida por uma escala de dois pontos. A planta é uma imagem PNG ou JPG, guardada no arquivo, ou a de um modelo do UTSim. Sai em PDF, HTML, planilha, PNG e SVG, e as distâncias voltam para o desenho com um clique.
+- Guia de uso "Da carta de processo ao mapofluxograma", em HTML e PDF, e a planta de exemplo que ele usa.
 
 ### Mudou
 - "Processo industrial" passa a se chamar "Fluxograma vertical (carta de processo)", e as raias dizem que também são chamadas de multicolunas ou funcional.

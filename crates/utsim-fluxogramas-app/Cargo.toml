@@ -2,7 +2,7 @@
 name = "utsim-fluxogramas-app"
 description = "UTSim Fluxogramas: desenhar, conferir e exportar fluxogramas de vários tipos (janela nativa)"
 # Own version and tag (`fl-v<version>`), apart from the other apps.
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 # eframe 0.36 needs Rust 1.95.
 rust-version = "1.95"

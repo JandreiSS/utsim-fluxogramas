@@ -8,8 +8,9 @@ imprimir e texto Mermaid.
 
 ![Um fluxograma básico na tela do programa](docs/guias/fluxo-principal/imagens/7_conferido.png)
 
-- **Para usar:** o [manual](docs/manual/src/fluxogramas-app.md) e o guia passo a passo, em
-  [`docs/guias/fluxo-principal/guia.html`](docs/guias/fluxo-principal/guia.html).
+- **Para usar:** o [manual](docs/manual/src/fluxogramas-app.md) e os guias passo a passo:
+  [do primeiro símbolo à página impressa](docs/guias/fluxo-principal/guia.html) e
+  [da carta de processo ao mapofluxograma](docs/guias/mapofluxograma/guia.html).
 - **Para saber o que vem depois:** o [plano](docs/plano.md).
 
 As bibliotecas que este app divide com os outros apps UTSim ficam no repositório
@@ -39,8 +40,8 @@ As bibliotecas que este app divide com os outros apps UTSim ficam no repositóri
     tela e no PNG. `relatorio.rs`: a prévia das folhas e o que vai no cabeçalho.
     `mapa.rs`: a mesa do mapofluxograma.
   - `tests/`: as telas e os gestos, sem abrir janela (com `UTSIM_CAPTURAS=<pasta>` grava PNG).
-    `guia_fluxo.rs` segue o guia de uso passo a passo.
-- `exemplos/`: um desenho de cada tipo e dois modelos do UTSim para importar.
+    `guia_fluxo.rs` e `guia_mapa.rs` seguem os guias de uso passo a passo.
+- `exemplos/`: um desenho de cada tipo, uma planta em PNG e dois modelos do UTSim para importar.
 - `idiomas/<língua>/fluxogramas.ftl`: os textos nas cinco línguas (pt-BR, en, es, fr, it).
 - `assets/icone/familia/`: o ícone; `fonte/fluxogramas.py` desenha os PNG e o ICO.
 
@@ -52,7 +53,7 @@ Precisa do Rust estável (https://rustup.rs) e do Git.
 cargo run --release -p utsim-fluxogramas-app                        # abre a janela
 cargo run --release -p utsim-fluxogramas-app -- --exemplo=raias     # abre num modelo pronto
 bash scripts/verificar.sh                                           # termina com "Tudo certo"
-bash scripts/guia.sh <pasta>                                        # refaz o guia (Windows)
+bash scripts/guia.sh <pasta>                                        # refaz os guias (Windows)
 ```
 
 `--exemplo` aceita `basico`, `horizontal`, `blocos`, `industrial`, `mapa`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um

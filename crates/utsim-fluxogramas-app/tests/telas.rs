@@ -10,8 +10,10 @@ use utsim_fluxogramas_app::relatorio::{Folha, Vista};
 use utsim_fluxogramas_app::texto::t;
 use utsim_fluxogramas_app::{App, Tela};
 use utsim_fluxogramas_core::conferencia::{self, Peso};
+use utsim_fluxogramas_core::desenho::{Estilo, Paleta};
+use utsim_fluxogramas_core::figura::Figura;
 use utsim_fluxogramas_core::modelos::Comeco;
-use utsim_fluxogramas_core::{Documento, Tipo, modelos, rota};
+use utsim_fluxogramas_core::{Documento, Tipo, mapa, modelos, rota};
 use utsim_idiomas::Idioma;
 use utsim_ui_tema::captura::{Captura, Imagem};
 
@@ -287,6 +289,20 @@ fn exemplos_do_repositorio() {
         let (lido, consertos) = Documento::abrir(&c).unwrap();
         assert_eq!((lido, consertos), (d, 0), "{}", c.display());
     }
+    // A planta do modelo do mapofluxograma sem os passos, para usar como imagem.
+    let c = exemplos().join("planta_da_oficina.png");
+    let mut d = modelos::com_mapa(&t);
+    d.mapa.lugares.clear();
+    let e = Estilo {
+        paleta: Paleta::CLARA,
+        decimal: ',',
+        t: &t,
+    };
+    if std::env::var_os("UTSIM_GRAVAR_EXEMPLOS").is_some() {
+        let img = utsim_fluxogramas_app::pintar::imagem(&mapa::desenhar(&d, &e)).unwrap();
+        img.salvar_png(&c).unwrap();
+    }
+    assert!(Figura::ler(std::fs::read(&c).unwrap()).is_ok());
     let c = exemplos().join("industrial_proposto.fluxo");
     let mut d = modelos::industrial_proposto(&t);
     d.estudo.comparar = "industrial.fluxo".into();

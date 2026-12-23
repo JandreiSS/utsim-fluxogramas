@@ -186,7 +186,16 @@ fn do_primeiro_simbolo_a_pagina_impressa() {
     p.clicar("Não salvar");
     assert!(p.le("Abrir um desenho") && p.le("Importar um modelo do UTSim"));
     let exemplos = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../exemplos");
-    for nome in ["basico", "industrial", "raias", "negocio", "sipoc"] {
+    for nome in [
+        "basico",
+        "horizontal",
+        "blocos",
+        "industrial",
+        "mapa",
+        "raias",
+        "negocio",
+        "sipoc",
+    ] {
         p.app.abrir(&exemplos.join(format!("{nome}.fluxo")));
         p.olhar();
         assert!(p.le("Nada a corrigir."), "{nome}: {:?}", p.tudo());

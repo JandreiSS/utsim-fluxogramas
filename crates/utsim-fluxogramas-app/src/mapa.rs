@@ -270,6 +270,10 @@ fn distancias(ui: &mut egui::Ui, a: &mut Aberto, p: &Percurso) {
             ("u", vx(&u)),
         ],
     ));
+    // Antes de o material andar na planta não há o que comparar.
+    if p.distancias.is_empty() {
+        return;
+    }
     let v = mapa::diferentes(&a.ed.doc, p);
     for (id, d) in &v {
         let antes = a.ed.doc.forma(*id).and_then(|f| f.distancia);

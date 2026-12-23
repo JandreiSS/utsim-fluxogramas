@@ -9,6 +9,7 @@ use eframe::egui::{
     Rect, Stroke, StrokeKind, Vec2, pos2, vec2,
 };
 use utsim_fluxogramas_app::App;
+use utsim_fluxogramas_core::figura::Figura;
 use utsim_fluxogramas_core::{Lado, forma};
 use utsim_ui_tema::captura::{Captura, Imagem};
 
@@ -226,6 +227,9 @@ impl Pessoa {
         let ctx = contexto();
         let mut memoria = self.ctx.memory(|m| m.clone());
         memoria.data.remove_by_type::<egui::TextureHandle>();
+        memoria
+            .data
+            .remove_by_type::<(Figura, egui::TextureHandle)>();
         let mut cap = Captura::new(ctx.clone(), TELA);
         cap.pixels_per_point = NITIDEZ;
         cap.time = self.tempo;
