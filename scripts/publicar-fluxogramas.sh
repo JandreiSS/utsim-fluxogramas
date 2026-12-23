@@ -52,7 +52,7 @@ fi
     --saida "$SAIDA" \
     --produto fluxogramas \
     --nome "UTSim Fluxogramas" \
-    --descricao "Cinco tipos de fluxograma de processo, com conferência do desenho" \
+    --descricao "Fluxogramas de processo de vários tipos, folha de análise e mapofluxograma" \
     --subtitulo "Fluxogramas com conferência" \
     --autor "UTSim" \
     --cor "#D9A514" \
