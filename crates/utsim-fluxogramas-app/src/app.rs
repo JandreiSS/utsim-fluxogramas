@@ -1,6 +1,7 @@
 //! O app: a abertura, a escolha do tipo, os arquivos (abrir, salvar, importar, exportar) e a
 //! guarda do que não foi salvo.
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -18,7 +19,7 @@ use utsim_ui_tema::documento::{self, Clique, Evento, Guarda, Pedido, Situacao};
 
 use crate::config::Config;
 use crate::mesa::Mesa;
-use crate::relatorio::{self, Folha, Outro};
+use crate::relatorio::{self, Folha, Outro, Vista};
 use crate::texto::{decimal, fx, t, tx, vx};
 
 /// A cor do app: ouro. A mesma do lançador.
@@ -89,8 +90,9 @@ pub struct Aberto {
     /// Algumas rotas foram refeitas só em parte, durante um arrasto.
     parcial: bool,
     pub mesa: Mesa,
-    /// Mostra as folhas do relatório no lugar da mesa.
-    pub nas_folhas: bool,
+    /// A mesa ou as folhas de um relatório.
+    pub vista: Vista,
+    pub folhas: RefCell<Option<relatorio::Guardadas>>,
     /// O desenho do outro método, para comparar.
     pub outro: Outro,
     /// Quando o desenho mudou pela última vez, para o salvamento automático.
@@ -111,7 +113,8 @@ impl Aberto {
             calculado: None,
             parcial: false,
             mesa: Mesa::default(),
-            nas_folhas: false,
+            vista: Vista::Desenho,
+            folhas: RefCell::new(None),
             outro: Outro::default(),
             mudou_em: 0.0,
             falhou: None,
@@ -413,18 +416,19 @@ impl App {
     }
 
     /// Grava a folha no caminho dado.
-    pub fn exportar_folha_em(&mut self, f: Folha, caminho: &Path) -> Result<(), String> {
+    pub fn exportar_folha_em(&mut self, v: Vista, f: Folha, caminho: &Path) -> Result<(), String> {
         let Some(a) = &mut self.aberto else {
             return Ok(());
         };
         a.ed.terminar();
         a.outro
             .atualizar(&a.ed.doc.estudo.comparar, a.caminho.as_deref());
-        let bytes = relatorio::bytes(a, f)?;
+        a.atualizar(None, a.mudou_em);
+        let bytes = relatorio::bytes(a, v, f)?;
         utsim_pasta::write_replace(caminho, &bytes).map_err(|e| e.to_string())
     }
 
-    pub fn exportar_folha(&mut self, f: Folha) {
+    pub fn exportar_folha(&mut self, v: Vista, f: Folha) {
         let filtro = Filtro {
             nome: f.nome(),
             extensoes: match f {
@@ -433,10 +437,17 @@ impl App {
                 Folha::Planilha => &["xlsx"],
             },
         };
-        let Some(c) = self.lugar(tx("rel-exportar"), filtro) else {
+        let Some(c) = self.lugar(
+            if v == Vista::Analise {
+                tx("rel-exportar")
+            } else {
+                tx("rel-exportar_relatorio")
+            },
+            filtro,
+        ) else {
             return;
         };
-        match self.exportar_folha_em(f, &c) {
+        match self.exportar_folha_em(v, f, &c) {
             Ok(()) => self.avisar(fx("exp-feito", &[("arquivo", vx(&c.display()))]), false),
             Err(e) => self.avisar(fx("exp-erro", &[("e", vx(&e))]), true),
         }
@@ -623,14 +634,18 @@ impl App {
                     self.config.idioma = Some(i.codigo().to_string());
                     self.gravar_config();
                 }
-                if let Some(a) = self.aberto.as_mut().filter(|a| !a.nas_folhas) {
+                if let Some(a) = self.aberto.as_mut().filter(|a| a.vista == Vista::Desenho) {
                     a.mesa.controles_do_zoom(ui);
                 }
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     let (m, c) = match &self.mensagem {
                         Some((m, true)) => (m.as_str(), utsim_ui_tema::colors::ERROR),
                         Some((m, false)) => (m.as_str(), utsim_ui_tema::colors::TEXT_WEAK),
-                        None if self.aberto.as_ref().is_some_and(|a| !a.nas_folhas) => {
+                        None if self
+                            .aberto
+                            .as_ref()
+                            .is_some_and(|a| a.vista == Vista::Desenho) =>
+                        {
                             (tx("app-dica_mesa"), utsim_ui_tema::colors::TEXT_WEAK)
                         }
                         None => ("", utsim_ui_tema::colors::TEXT_WEAK),
@@ -655,9 +670,10 @@ impl App {
             let agora = ui.input(|i| i.time);
             // Antes dos painéis: o Enter que termina um campo é dele, não da forma escolhida.
             a.mesa.campo_em_uso = ui.ctx().egui_wants_keyboard_input();
-            if a.nas_folhas {
+            if a.vista != Vista::Desenho {
                 a.outro
                     .atualizar(&a.ed.doc.estudo.comparar, a.caminho.as_deref());
+                a.atualizar(None, agora);
                 let pediu = egui::Panel::right("folhas")
                     .default_size(300.0)
                     .min_size(240.0)
@@ -669,7 +685,7 @@ impl App {
                     .show(ui, |ui| relatorio::previa(ui, a));
                 a.atualizar(None, agora);
                 match pediu {
-                    Some(relatorio::Pediu::Exportar(f)) => pedido = Some(Pediu::Folha(f)),
+                    Some(relatorio::Pediu::Exportar(f)) => pedido = Some(Pediu::Folha(a.vista, f)),
                     Some(relatorio::Pediu::EscolherOutro) => pedido = Some(Pediu::EscolherOutro),
                     Some(relatorio::Pediu::CriarProposto) => pedido = Some(Pediu::CriarProposto),
                     None => {}
@@ -710,7 +726,7 @@ impl App {
             }
             Some(Pediu::Automatico(l)) => self.definir_automatico(l),
             Some(Pediu::Exportar(f)) => self.exportar(f),
-            Some(Pediu::Folha(f)) => self.exportar_folha(f),
+            Some(Pediu::Folha(v, f)) => self.exportar_folha(v, f),
             Some(Pediu::EscolherOutro) => self.escolher_outro(),
             Some(Pediu::CriarProposto) => self.pedir_proposto(),
             Some(Pediu::CopiarMermaid) => {
@@ -804,12 +820,12 @@ impl App {
                         ui.close();
                     }
                 }
-                if a.ed.doc.tipo == Tipo::Industrial {
+                for &v in &Vista::do_tipo(a.ed.doc.tipo)[1..] {
                     ui.separator();
-                    ui.label(RichText::new(tx("rel-folha")).small().weak());
+                    ui.label(RichText::new(v.nome()).small().weak());
                     for f in Folha::TODAS {
                         if ui.button(f.nome()).clicked() {
-                            pedido = Some(Pediu::Folha(f));
+                            pedido = Some(Pediu::Folha(v, f));
                             ui.close();
                         }
                     }
@@ -839,17 +855,15 @@ impl App {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if a.ed.doc.tipo == Tipo::Industrial {
-                for (folhas, nome) in [(false, tx("rel-desenho")), (true, tx("rel-folha"))] {
-                    let r = ui.selectable_label(a.nas_folhas == folhas, nome);
-                    if r.on_hover_text(tx("rel-folha_ajuda")).clicked() {
-                        crate::mesa::fechar_escrita(a);
-                        a.nas_folhas = folhas;
-                    }
+            for &v in Vista::do_tipo(a.ed.doc.tipo) {
+                let r = ui.selectable_label(a.vista == v, v.nome());
+                if r.on_hover_text(v.ajuda()).clicked() {
+                    crate::mesa::fechar_escrita(a);
+                    a.vista = v;
                 }
-                ui.separator();
             }
-            if !a.nas_folhas && crate::paineis::ferramentas(ui, a, &mut self.config) {
+            ui.separator();
+            if a.vista == Vista::Desenho && crate::paineis::ferramentas(ui, a, &mut self.config) {
                 pedido = Some(Pediu::Config);
             }
         });
@@ -966,7 +980,7 @@ enum Pediu {
     SalvarComo,
     Automatico(bool),
     Exportar(Formato),
-    Folha(Folha),
+    Folha(Vista, Folha),
     EscolherOutro,
     CriarProposto,
     CopiarMermaid,

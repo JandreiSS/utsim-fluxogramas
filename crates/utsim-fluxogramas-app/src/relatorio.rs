@@ -7,6 +7,7 @@ use std::time::SystemTime;
 use eframe::egui::{self, RichText, Sense, vec2};
 use utsim_fluxogramas_core::folhas::Pagina;
 use utsim_fluxogramas_core::formato::Metodo;
+use utsim_fluxogramas_core::relatorio::{self, Achado};
 use utsim_fluxogramas_core::vertical::{self, Pedido};
 use utsim_fluxogramas_core::{Documento, Tipo, planilha};
 use utsim_ui_tema::colors;
@@ -14,6 +15,41 @@ use utsim_ui_tema::colors;
 use crate::app::Aberto;
 use crate::paineis::{campo, titulo};
 use crate::texto::{decimal, fx, t, tx, vx};
+
+/// O que ocupa o meio da janela.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Vista {
+    #[default]
+    Desenho,
+    /// A folha de análise do fluxograma vertical.
+    Analise,
+    Relatorio,
+}
+
+impl Vista {
+    pub fn do_tipo(tipo: Tipo) -> &'static [Vista] {
+        match tipo {
+            Tipo::Industrial => &[Vista::Desenho, Vista::Analise, Vista::Relatorio],
+            _ => &[Vista::Desenho, Vista::Relatorio],
+        }
+    }
+
+    pub fn nome(self) -> &'static str {
+        match self {
+            Vista::Desenho => tx("rel-desenho"),
+            Vista::Analise => tx("rel-folha"),
+            Vista::Relatorio => tx("rel-relatorio"),
+        }
+    }
+
+    pub fn ajuda(self) -> &'static str {
+        match self {
+            Vista::Desenho => tx("rel-desenho_ajuda"),
+            Vista::Analise => tx("rel-folha_ajuda"),
+            Vista::Relatorio => tx("rel-relatorio_ajuda"),
+        }
+    }
+}
 
 /// Um arquivo com as folhas.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -101,22 +137,58 @@ fn pedido<'a>(doc: &'a Documento, outro: Option<&'a Documento>) -> Pedido<'a> {
     }
 }
 
-/// As folhas do desenho.
-pub fn folhas(a: &Aberto) -> Vec<Pagina> {
-    vertical::folhas(&pedido(&a.ed.doc, a.outro.doc.as_ref()))
+/// A conferência em palavras.
+fn conferencia(a: &Aberto) -> Vec<Achado> {
+    a.achados
+        .iter()
+        .map(|x| {
+            let (problema, fazer) = crate::paineis::frases(&a.ed.doc, x);
+            Achado {
+                peso: crate::paineis::nome_peso(x.peso).to_string(),
+                problema,
+                fazer,
+            }
+        })
+        .collect()
+}
+
+/// As folhas do que se pediu.
+pub fn folhas(a: &Aberto, v: Vista) -> Vec<Pagina> {
+    let p = pedido(&a.ed.doc, a.outro.doc.as_ref());
+    match v {
+        Vista::Analise => vertical::folhas(&p),
+        _ => relatorio::folhas(&p, &a.rotas, &conferencia(a)),
+    }
 }
 
 /// Os bytes do arquivo pedido.
-pub fn bytes(a: &Aberto, f: Folha) -> Result<Vec<u8>, String> {
+pub fn bytes(a: &Aberto, v: Vista, f: Folha) -> Result<Vec<u8>, String> {
     let nome = a.ed.doc.nome.trim();
     Ok(match f {
-        Folha::Pdf => utsim_fluxogramas_core::pdf::pdf(&folhas(a), nome),
+        Folha::Pdf => utsim_fluxogramas_core::pdf::pdf(&folhas(a, v), nome),
         Folha::Html => {
             let lingua = utsim_idiomas::atual().codigo();
-            utsim_fluxogramas_core::saida::html_folhas(&folhas(a), nome, lingua).into_bytes()
+            utsim_fluxogramas_core::saida::html_folhas(&folhas(a, v), nome, lingua).into_bytes()
         }
-        Folha::Planilha => planilha::planilha(&pedido(&a.ed.doc, a.outro.doc.as_ref()))?,
+        Folha::Planilha => {
+            let p = pedido(&a.ed.doc, a.outro.doc.as_ref());
+            // No vertical, a planilha é a da folha: a que tem as contas.
+            if a.ed.doc.tipo == Tipo::Industrial {
+                planilha::planilha(&p)?
+            } else {
+                planilha::relatorio(nome, &relatorio::tabelas(&p, &conferencia(a)))?
+            }
+        }
     })
+}
+
+/// As folhas prontas e do que elas foram feitas.
+pub struct Guardadas {
+    chave: (Vista, &'static str),
+    doc: Documento,
+    outro: Option<Documento>,
+    achados: Vec<utsim_fluxogramas_core::conferencia::Achado>,
+    folhas: Vec<Pagina>,
 }
 
 /// O que o painel pediu.
@@ -129,12 +201,20 @@ pub enum Pediu {
 
 /// O painel da direita.
 pub fn painel(ui: &mut egui::Ui, a: &mut Aberto) -> Option<Pediu> {
+    let vertical = a.ed.doc.tipo == Tipo::Industrial;
     let mut pedido = None;
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .show(ui, |ui| {
             ui.add_space(6.0);
-            titulo(ui, tx("rel-exportar"));
+            titulo(
+                ui,
+                if a.vista == Vista::Analise {
+                    tx("rel-exportar")
+                } else {
+                    tx("rel-exportar_relatorio")
+                },
+            );
             ui.horizontal_wrapped(|ui| {
                 for f in Folha::TODAS {
                     let b = if f == Folha::Pdf {
@@ -165,6 +245,9 @@ pub fn painel(ui: &mut egui::Ui, a: &mut Aberto) -> Option<Pediu> {
             campo(ui, &mut a.ed, tx("folha-data"), 1, |d| {
                 Some(&mut d.estudo.data)
             });
+            if !vertical {
+                return;
+            }
             ui.label(tx("folha-metodo"));
             let mut m = a.ed.doc.estudo.metodo;
             ui.horizontal(|ui| {
@@ -225,7 +308,22 @@ fn comparar(ui: &mut egui::Ui, a: &mut Aberto, pedido: &mut Option<Pediu>) {
 
 /// As folhas, uma embaixo da outra, na largura que couber.
 pub fn previa(ui: &mut egui::Ui, a: &Aberto) {
-    let folhas = folhas(a);
+    // Montar as folhas custa: só de novo quando algo delas mudou.
+    let chave = (a.vista, utsim_idiomas::atual().codigo());
+    let mut guardadas = a.folhas.borrow_mut();
+    let velha = guardadas.as_ref().is_none_or(|g| {
+        g.chave != chave || g.doc != a.ed.doc || g.outro != a.outro.doc || g.achados != a.achados
+    });
+    if velha {
+        *guardadas = Some(Guardadas {
+            chave,
+            doc: a.ed.doc.clone(),
+            outro: a.outro.doc.clone(),
+            achados: a.achados.clone(),
+            folhas: folhas(a, a.vista),
+        });
+    }
+    let folhas = guardadas.as_ref().map_or(&[][..], |g| &g.folhas);
     egui::Frame::new().fill(colors::BAR).show(ui, |ui| {
         egui::ScrollArea::both()
             .auto_shrink([false, false])
@@ -233,7 +331,7 @@ pub fn previa(ui: &mut egui::Ui, a: &Aberto) {
                 ui.add_space(14.0);
                 let cabe = ui.available_width() - 40.0;
                 ui.vertical_centered(|ui| {
-                    for f in &folhas {
+                    for f in folhas {
                         let zoom = (cabe / f.largura as f32).clamp(0.9, 1.6);
                         let tam = vec2(f.largura as f32, f.altura as f32) * zoom;
                         let (r, _) = ui.allocate_exact_size(tam, Sense::hover());

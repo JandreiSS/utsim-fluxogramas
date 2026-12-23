@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui::{Context, vec2};
 use utsim_fluxogramas_app::app::Formato;
-use utsim_fluxogramas_app::relatorio::Folha;
+use utsim_fluxogramas_app::relatorio::{Folha, Vista};
 use utsim_fluxogramas_app::texto::t;
 use utsim_fluxogramas_app::{App, Tela};
 use utsim_fluxogramas_core::conferencia::{self, Peso};
@@ -230,21 +230,21 @@ fn folha_de_analise() {
         .unwrap();
     let mut app = App::new(None);
     app.abrir(&d.join("atual.fluxo"));
-    app.aberto.as_mut().unwrap().nas_folhas = true;
+    app.aberto.as_mut().unwrap().vista = Vista::Analise;
     tela(&mut app, "folha");
     let mut proposto = modelos::industrial_proposto(&t);
     proposto.estudo.comparar = "atual.fluxo".into();
     proposto.estudo.autor = "Equipe de métodos".into();
     proposto.gravar(&d.join("proposto.fluxo")).unwrap();
     app.abrir(&d.join("proposto.fluxo"));
-    app.aberto.as_mut().unwrap().nas_folhas = true;
+    app.aberto.as_mut().unwrap().vista = Vista::Analise;
     tela(&mut app, "folha_comparada");
     let a = app.aberto.as_ref().unwrap();
     assert_eq!(a.outro.erro, None);
     assert!(a.outro.doc.is_some() && !a.sujo());
     for f in Folha::TODAS {
         let c = d.join(format!("folha.{}", f.extensao()));
-        app.exportar_folha_em(f, &c).unwrap();
+        app.exportar_folha_em(Vista::Analise, f, &c).unwrap();
         let bytes = std::fs::read(&c).unwrap();
         assert!(bytes.len() > 2000);
         if let Some(p) = std::env::var_os("UTSIM_CAPTURAS") {
@@ -294,4 +294,27 @@ fn exemplos_do_repositorio() {
         d.gravar(&c).unwrap();
     }
     assert_eq!(Documento::abrir(&c).unwrap(), (d, 0));
+}
+
+/// O relatório de cada tipo na tela e nos três arquivos.
+#[test]
+fn relatorio_de_cada_tipo() {
+    let d = pasta("relatorio");
+    for como in Comeco::todos() {
+        let mut app = App::new(None);
+        app.novo(como, true);
+        app.aberto.as_mut().unwrap().vista = Vista::Relatorio;
+        let nome = format!("relatorio_{}", como.chave());
+        tela(&mut app, &nome);
+        for f in Folha::TODAS {
+            let c = d.join(format!("{nome}.{}", f.extensao()));
+            app.exportar_folha_em(Vista::Relatorio, f, &c).unwrap();
+            let bytes = std::fs::read(&c).unwrap();
+            assert!(bytes.len() > 2000, "{nome}");
+            if let Some(p) = std::env::var_os("UTSIM_CAPTURAS") {
+                std::fs::write(PathBuf::from(p).join(c.file_name().unwrap()), bytes).unwrap();
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&d);
 }

@@ -3,7 +3,7 @@
 
 use eframe::egui::{self, Color32, RichText, Sense, Stroke, vec2};
 use utsim_fluxogramas_core::carta;
-use utsim_fluxogramas_core::conferencia::Peso;
+use utsim_fluxogramas_core::conferencia::{Achado, Alvo, Peso};
 use utsim_fluxogramas_core::desenho::{self, Estilo, Paleta};
 use utsim_fluxogramas_core::editor::{self, Alinhar};
 use utsim_fluxogramas_core::{Documento, Editor, Forma, Lado, Simbolo, Tipo, forma, modelos};
@@ -502,6 +502,35 @@ fn cor_do(p: Peso) -> Color32 {
     }
 }
 
+pub fn nome_peso(p: Peso) -> &'static str {
+    match p {
+        Peso::Erro => tx("rel-peso_erro"),
+        Peso::Aviso => tx("rel-peso_aviso"),
+        Peso::Dica => tx("rel-peso_dica"),
+    }
+}
+
+/// O problema de um achado e o que fazer.
+pub fn frases(doc: &Documento, x: &Achado) -> (String, String) {
+    let quem = match x.chave {
+        // O nome é o da coluna, não o de uma forma.
+        "coluna_vazia" => t(&format!("coluna-{}", x.nome)),
+        _ if x.nome.is_empty() => match x.alvo {
+            Some(Alvo::Forma(id)) => doc
+                .forma(id)
+                .map(|f| nome_simbolo(f.simbolo))
+                .unwrap_or_default(),
+            _ => tx("conf-sem_nome").to_string(),
+        },
+        _ => curto(&x.nome),
+    };
+    let args = [("quem", vx(&quem)), ("n", vx(&x.n))];
+    (
+        fx(&format!("conf-{}", x.chave), &args),
+        fx(&format!("conf-{}-fazer", x.chave), &args),
+    )
+}
+
 fn conferencia(ui: &mut egui::Ui, a: &mut Aberto) {
     titulo(ui, tx("conf-titulo"));
     if a.achados.is_empty() {
@@ -510,21 +539,7 @@ fn conferencia(ui: &mut egui::Ui, a: &mut Aberto) {
     }
     let mut ir = None;
     for (i, x) in a.achados.iter().enumerate() {
-        let quem = match x.chave {
-            // O nome é o da coluna, não o de uma forma.
-            "coluna_vazia" => t(&format!("coluna-{}", x.nome)),
-            _ if x.nome.is_empty() => match x.alvo {
-                Some(utsim_fluxogramas_core::conferencia::Alvo::Forma(id)) => {
-                    a.ed.doc
-                        .forma(id)
-                        .map(|f| nome_simbolo(f.simbolo))
-                        .unwrap_or_default()
-                }
-                _ => tx("conf-sem_nome").to_string(),
-            },
-            _ => curto(&x.nome),
-        };
-        let args = [("quem", vx(&quem)), ("n", vx(&x.n))];
+        let (problema, fazer) = frases(&a.ed.doc, x);
         let clicavel = x.alvo.is_some();
         let r = ui
             .push_id(i, |ui| {
@@ -535,15 +550,8 @@ fn conferencia(ui: &mut egui::Ui, a: &mut Aberto) {
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.style_mut().interaction.selectable_labels = false;
-                        ui.label(
-                            RichText::new(fx(&format!("conf-{}", x.chave), &args))
-                                .color(cor_do(x.peso)),
-                        );
-                        ui.label(
-                            RichText::new(fx(&format!("conf-{}-fazer", x.chave), &args))
-                                .small()
-                                .color(colors::TEXT_WEAK),
-                        );
+                        ui.label(RichText::new(problema).color(cor_do(x.peso)));
+                        ui.label(RichText::new(fazer).small().color(colors::TEXT_WEAK));
                     })
                     .response
                     .interact(if clicavel {

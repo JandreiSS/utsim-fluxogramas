@@ -73,15 +73,20 @@ pub fn folhas(p: &Pedido<'_>) -> Vec<Pagina> {
     f.titulo(&t("folha-titulo"), &t("folha-sub"));
     cabecalho(p, &c, &mut f);
     f.y += 8.0;
-    match p.outro {
-        Some(o) => comparado(p, &comparar(doc, o), &mut f),
-        None => resumo(p, &c, &mut f),
-    }
-    tabela(p, &passos(doc, &c), &mut f);
-    avisos(p, &c, &mut f);
+    corpo(p, &c, &mut f);
     f.terminar("UTSim Fluxogramas", |n, total| {
         format!("{} {n}/{total}", t("folha-folha"))
     })
+}
+
+/// O quadro-resumo, os passos e os avisos.
+pub fn corpo(p: &Pedido<'_>, c: &Carta, f: &mut Folhas) {
+    match p.outro {
+        Some(o) => comparado(p, &comparar(p.doc, o), f),
+        None => resumo(p, c, f),
+    }
+    tabela(p, &passos(p.doc, c), f);
+    avisos(p, c, f);
 }
 
 fn cabecalho(p: &Pedido<'_>, c: &Carta, f: &mut Folhas) {

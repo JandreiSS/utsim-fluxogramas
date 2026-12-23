@@ -123,6 +123,42 @@ fn aba_passos(
     Ok((topo + 2, topo + 1 + n))
 }
 
+/// O relatório em planilha: uma aba por tabela.
+pub fn relatorio(titulo: &str, tabelas: &[crate::relatorio::Tabela]) -> Result<Vec<u8>, String> {
+    abas(titulo, tabelas).map_err(|e| e.to_string())
+}
+
+fn abas(titulo: &str, tabelas: &[crate::relatorio::Tabela]) -> Result<Vec<u8>, XlsxError> {
+    let e = Estilos::novos();
+    let mut wb = Workbook::new();
+    for x in tabelas {
+        let ws = wb.add_worksheet();
+        ws.set_name(aba(&x.titulo))?;
+        ws.write_with_format(0, 0, titulo, &e.titulo)?;
+        ws.write_with_format(1, 0, x.titulo.as_str(), &e.rotulo)?;
+        ws.write_string(2, 0, x.nota.as_str())?;
+        for (c, col) in x.colunas.iter().enumerate() {
+            let c = c as u16;
+            ws.write_with_format(3, c, col.titulo.as_str(), &e.cabeca)?;
+            ws.set_column_width(c, 6.0 + 7.0 * col.parte)?;
+        }
+        for (r, linha) in x.corpo.iter().enumerate() {
+            for (c, v) in linha.iter().enumerate() {
+                let (r, c16) = (r as u32 + 4, c as u16);
+                match v.parse::<f64>() {
+                    Ok(n) if x.colunas[c].numero => {
+                        ws.write_with_format(r, c16, n, &e.celula)?;
+                    }
+                    _ => {
+                        ws.write_with_format(r, c16, v.as_str(), &e.celula)?;
+                    }
+                }
+            }
+        }
+    }
+    wb.save_to_buffer()
+}
+
 /// A planilha da folha de análise, com o outro método quando houver.
 pub fn planilha(p: &Pedido<'_>) -> Result<Vec<u8>, String> {
     montar(p).map_err(|e| e.to_string())

@@ -76,6 +76,26 @@ quiser e salve com outro nome. O quadro-resumo passa a mostrar o atual, o propos
 Se os dois desenhos já existem, use **Escolher o outro desenho**. O exemplo
 `industrial_proposto.fluxo` já vem ligado ao `industrial.fluxo`.
 
+## O relatório
+
+O botão **Relatório**, em cima do desenho, mostra as folhas A4 prontas para imprimir. Todos os tipos
+têm o seu, com o resumo, o desenho, a conferência e a parte própria:
+
+| Tipo | O relatório traz |
+|---|---|
+| Básico e horizontal | os passos em ordem, cada decisão com as respostas, os caminhos do início ao fim e as voltas |
+| Blocos | os passos e quais blocos começam, juntam, dividem e terminam |
+| Vertical | a folha de análise, com a comparação dos dois métodos |
+| Raias | os passos, o que cada responsável faz e as trocas de mão de um para outro |
+| Processo de negócio | os passos, os desvios e, quando há raias, os responsáveis e as trocas de mão |
+| SIPOC | as cinco colunas em tabela |
+
+O nome, o produto, o setor, quem fez e a data são escritos no painel da direita. Um desenho grande
+sai dividido em folhas, cortado entre as formas, para o texto continuar legível. Exporte em **PDF**,
+**HTML** ou **Planilha**.
+
+Num básico com muitas decisões, a tabela de caminhos mostra os 40 primeiros.
+
 ## Conferência
 
 O painel da direita diz o que está errado ou faltando e o que fazer, por exemplo uma decisão
@@ -97,7 +117,7 @@ No menu **Exportar**:
 - **HTML** para abrir no navegador e imprimir; o fluxograma vertical sai com a carta de processo;
 - **Mermaid**, um texto que vira diagrama em páginas e documentos. O SIPOC não tem essa saída.
 
-A folha de análise tem as suas saídas no mesmo menu.
+A folha de análise e o relatório têm as suas saídas no mesmo menu.
 
 ## O arquivo
 

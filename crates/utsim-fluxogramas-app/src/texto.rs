@@ -112,6 +112,7 @@ mod testes {
             include_str!("paineis.rs"),
             include_str!("relatorio.rs"),
             include_str!("../../utsim-fluxogramas-core/src/vertical.rs"),
+            include_str!("../../utsim-fluxogramas-core/src/relatorio.rs"),
             include_str!("../../utsim-fluxogramas-core/src/planilha.rs"),
             include_str!("../../utsim-fluxogramas-core/src/importar.rs"),
             include_str!("../../utsim-fluxogramas-core/src/saida.rs"),

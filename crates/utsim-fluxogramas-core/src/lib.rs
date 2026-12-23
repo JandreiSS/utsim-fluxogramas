@@ -17,6 +17,7 @@ pub mod importar;
 pub mod modelos;
 pub mod pdf;
 pub mod planilha;
+pub mod relatorio;
 pub mod rota;
 pub mod saida;
 pub mod texto;

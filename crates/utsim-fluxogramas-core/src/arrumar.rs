@@ -124,6 +124,28 @@ fn grafo(doc: &Documento) -> Grafo {
     }
 }
 
+/// Os passos na ordem de leitura (posições em `doc.formas`) e os pares de setas que voltam.
+pub fn ordem(doc: &Documento) -> (Vec<usize>, BTreeSet<(u32, u32)>) {
+    let g = grafo(doc);
+    let id = |k: usize| doc.formas[g.nos[k]].id;
+    let mut nos: Vec<usize> = (0..g.nos.len()).collect();
+    // Numa mesma altura do fluxo, quem segue pelo caminho mais longo vem antes.
+    nos.sort_by_key(|&k| (g.camada[k], std::cmp::Reverse(g.resto[k]), k));
+    let segue: BTreeSet<(u32, u32)> = (0..g.nos.len())
+        .flat_map(|a| g.segue[a].iter().map(move |&b| (a, b)))
+        .map(|(a, b)| (id(a), id(b)))
+        .collect();
+    let passos: BTreeSet<u32> = (0..g.nos.len()).map(id).collect();
+    let volta = doc
+        .ligacoes
+        .iter()
+        .filter(|l| passos.contains(&l.de) && passos.contains(&l.para))
+        .map(|l| (l.de, l.para))
+        .filter(|x| !segue.contains(x))
+        .collect();
+    (nos.into_iter().map(|k| g.nos[k]).collect(), volta)
+}
+
 impl Grafo {
     /// O seguinte que continua reto: o do caminho mais longo; no empate, o primeiro.
     fn principal(&self, k: usize) -> Option<usize> {
