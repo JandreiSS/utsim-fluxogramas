@@ -102,6 +102,11 @@ impl Tipo {
         matches!(self, Tipo::Raias | Tipo::Negocio)
     }
 
+    /// A pessoa escolhe se o fluxo desce ou vai para a direita.
+    pub fn muda_direcao(self) -> bool {
+        self == Tipo::Basico
+    }
+
     /// O tipo pode ter raias.
     pub fn aceita_raias(self) -> bool {
         matches!(self, Tipo::Raias | Tipo::Negocio)
@@ -400,6 +405,9 @@ pub struct Documento {
     #[serde(default)]
     pub nome: String,
     pub tipo: Tipo,
+    /// Desenhado da esquerda para a direita, nos tipos em que se escolhe.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub horizontal: bool,
     #[serde(default = "minutos")]
     pub unidade_tempo: String,
     #[serde(default = "metros")]
@@ -447,6 +455,7 @@ impl Documento {
             formato: FORMATO,
             nome: String::new(),
             tipo,
+            horizontal: false,
             unidade_tempo: minutos(),
             unidade_distancia: metros(),
             estudo: Estudo::default(),
@@ -454,6 +463,11 @@ impl Documento {
             formas: Vec::new(),
             ligacoes: Vec::new(),
         }
+    }
+
+    /// O fluxo cresce para a direita: por causa do tipo ou por escolha.
+    pub fn deitado(&self) -> bool {
+        self.tipo.deitado() || (self.tipo.muda_direcao() && self.horizontal)
     }
 
     /// Um id que ninguém usa.

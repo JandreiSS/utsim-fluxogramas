@@ -247,7 +247,7 @@ impl Editor {
         self.mudar(|d| {
             let (w, h) = forma::tamanho_padrao(simbolo);
             let (cx, cy) = f.centro();
-            let deitado = d.tipo.deitado();
+            let deitado = d.deitado();
             let (mut x, mut y) = if deitado {
                 (f.x + f.w + 60.0 + w / 2.0, cy)
             } else {

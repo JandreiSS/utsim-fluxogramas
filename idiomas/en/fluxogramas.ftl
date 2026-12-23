@@ -138,11 +138,11 @@ carta-fora = Steps off the main path: { $n }. They are not in the totals.
 ## Tipos de desenho
 
 tipo-basico = Basic flowchart
-tipo-basico-desc = Steps, decisions and documents, from start to end. Good for almost anything.
-tipo-industrial = Industrial process
-tipo-industrial-desc = Operation, transport, inspection, delay and storage, with time, distance and totals.
+tipo-basico-desc = Steps, decisions and documents, from top to bottom. Good for almost anything.
+tipo-industrial = Flow process chart
+tipo-industrial-desc = A process studied symbol by symbol, with time, distance and the chart sheet ready to print.
 tipo-raias = Lanes by owner
-tipo-raias-desc = One band per person or department: shows who does what and where work changes hands.
+tipo-raias-desc = One band per person or department: who does what and where work changes hands. Also called a cross-functional or swimlane chart.
 tipo-negocio = Business process
 tipo-negocio-desc = Events, tasks and gateways: paths you choose between and paths that run together.
 tipo-sipoc = SIPOC
@@ -415,3 +415,12 @@ mod-industrial-obs_fila = There are always parts ahead
 mod-industrial-obs_levar = The saw is in another building
 mod-industrial-obs_perto = Saw next to the storeroom
 mod-industrial-obs_medir = Done by the lathe operator
+
+## Flow direction
+
+tipo-horizontal = Horizontal flowchart
+tipo-horizontal-desc = The same steps and decisions as the basic one, from left to right. Good for landscape pages and slides.
+prop-direcao = Direction
+prop-direcao_baixo = Downwards
+prop-direcao_direita = To the right
+prop-direcao_ajuda = Changing the direction rearranges the drawing. You can undo it.

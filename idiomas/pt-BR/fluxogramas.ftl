@@ -138,11 +138,11 @@ carta-fora = Passos fora do caminho principal: { $n }. Eles não entram nos tota
 ## Tipos de desenho
 
 tipo-basico = Fluxograma básico
-tipo-basico-desc = Passos, decisões e documentos, do início ao fim. Serve para quase tudo.
-tipo-industrial = Processo industrial
-tipo-industrial-desc = Operação, transporte, inspeção, espera e armazenagem, com tempo, distância e os totais.
+tipo-basico-desc = Passos, decisões e documentos, de cima para baixo. Serve para quase tudo.
+tipo-industrial = Fluxograma vertical (carta de processo)
+tipo-industrial-desc = O estudo de um processo, símbolo por símbolo, com tempo, distância e a folha de análise pronta para imprimir.
 tipo-raias = Raias por responsável
-tipo-raias-desc = Uma faixa para cada pessoa ou setor: mostra quem faz e onde o trabalho troca de mãos.
+tipo-raias-desc = Uma faixa para cada pessoa ou setor: quem faz e onde o trabalho troca de mãos. Também chamado de multicolunas ou funcional.
 tipo-negocio = Processo de negócio
 tipo-negocio-desc = Eventos, tarefas e desvios: caminhos que se escolhem e caminhos que andam juntos.
 tipo-sipoc = SIPOC
@@ -415,3 +415,12 @@ mod-industrial-obs_fila = Há sempre peças na frente
 mod-industrial-obs_levar = A serra fica em outro prédio
 mod-industrial-obs_perto = Serra ao lado do almoxarifado
 mod-industrial-obs_medir = Feito pelo operador do torno
+
+## Direção do fluxo
+
+tipo-horizontal = Fluxograma horizontal
+tipo-horizontal-desc = Os mesmos passos e decisões do básico, da esquerda para a direita. Bom para folhas deitadas e slides.
+prop-direcao = Direção
+prop-direcao_baixo = Para baixo
+prop-direcao_direita = Para a direita
+prop-direcao_ajuda = Mudar a direção arruma o desenho de novo. Dá para desfazer.

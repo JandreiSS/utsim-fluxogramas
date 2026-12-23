@@ -8,6 +8,7 @@ use eframe::egui::{self, Color32, RichText};
 use utsim_fluxogramas_core::conferencia::{self, Achado};
 use utsim_fluxogramas_core::desenho::{self, Estilo, Paleta};
 use utsim_fluxogramas_core::formato::{EXTENSAO, Metodo};
+use utsim_fluxogramas_core::modelos::Comeco;
 use utsim_fluxogramas_core::{
     Documento, Editor, ErroArquivo, Rota, Tipo, importar, modelos, rota, saida,
 };
@@ -18,7 +19,7 @@ use utsim_ui_tema::documento::{self, Clique, Evento, Guarda, Pedido, Situacao};
 use crate::config::Config;
 use crate::mesa::Mesa;
 use crate::relatorio::{self, Folha, Outro};
-use crate::texto::{decimal, fx, nome_tipo, t, tx, vx};
+use crate::texto::{decimal, fx, t, tx, vx};
 
 /// A cor do app: ouro. A mesma do lançador.
 pub const COR_APP: Color32 = Color32::from_rgb(0xD9, 0xA5, 0x14);
@@ -36,9 +37,9 @@ pub enum Tela {
 pub enum Depois {
     Inicio,
     Escolher(Option<PathBuf>),
-    Novo(Tipo, bool),
+    Novo(Comeco, bool),
     Abrir(PathBuf),
-    Importar(PathBuf, Tipo),
+    Importar(PathBuf, Comeco),
     /// Copia o desenho deste arquivo como método proposto.
     Proposto(PathBuf),
 }
@@ -209,13 +210,14 @@ impl App {
     }
 
     /// Um desenho novo do tipo: em branco ou com o modelo pronto.
-    pub fn novo(&mut self, tipo: Tipo, pronto: bool) {
+    pub fn novo(&mut self, como: impl Into<Comeco>, pronto: bool) {
+        let como = como.into();
         let mut doc = if pronto {
-            modelos::modelo(tipo, &t)
+            como.modelo(&t)
         } else {
-            Documento::novo(tipo)
+            como.vazio()
         };
-        if !pronto && tipo == Tipo::Raias {
+        if !pronto && como.tipo == Tipo::Raias {
             for n in 1..=3 {
                 doc.por_raia(&fx("app-raia_n", &[("n", vx(&n))]));
             }
@@ -257,13 +259,17 @@ impl App {
         }
     }
 
-    pub fn importar(&mut self, modelo: &Path, tipo: Tipo) {
-        match importar::importar(modelo, tipo, &t) {
-            Ok(doc) => {
+    pub fn importar(&mut self, modelo: &Path, como: impl Into<Comeco>) {
+        let como = como.into();
+        match importar::importar(modelo, como.tipo, &t) {
+            Ok(mut doc) => {
+                if como.horizontal {
+                    modelos::virar(&mut doc, true);
+                }
                 let n = doc.formas.len();
                 let mut a = Aberto::novo(doc, None);
                 // Ainda não está em arquivo nenhum: sair sem salvar pergunta.
-                a.salvo = Documento::novo(tipo);
+                a.salvo = Documento::novo(como.tipo);
                 self.por(a);
                 self.avisar(fx("app-importado", &[("n", vx(&n))]), false);
             }
@@ -499,9 +505,9 @@ impl App {
                 self.importando = modelo;
                 self.tela = Tela::Novo;
             }
-            Depois::Novo(tipo, pronto) => self.novo(tipo, pronto),
+            Depois::Novo(como, pronto) => self.novo(como, pronto),
             Depois::Abrir(c) => self.abrir(&c),
-            Depois::Importar(c, tipo) => self.importar(&c, tipo),
+            Depois::Importar(c, como) => self.importar(&c, como),
             Depois::Proposto(c) => self.criar_proposto(&c),
         }
     }
@@ -931,11 +937,11 @@ impl App {
                 ui.add_space(10.0);
                 // Quantos cartões cabem lado a lado, com a margem e o vão de cada um.
                 let cabem = ((ui.available_width() + 14.0) / (CARTAO + 26.0 + 14.0)) as usize;
-                for linha in Tipo::TODOS.chunks(cabem.max(1)) {
+                for linha in Comeco::todos().chunks(cabem.max(1)) {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing = egui::vec2(14.0, 14.0);
-                        for &tipo in linha {
-                            if let Some(d) = cartao_do_tipo(ui, tipo, modelo.as_deref()) {
+                        for &como in linha {
+                            if let Some(d) = cartao(ui, como, modelo.as_deref()) {
                                 escolha = Some(d);
                             }
                         }
@@ -973,7 +979,7 @@ const CARTAO: f32 = 340.0;
 /// O modelo pronto e as rotas dele, guardados para a miniatura.
 type Pronto = std::sync::Arc<(Documento, Vec<Rota>)>;
 
-fn cartao_do_tipo(ui: &mut egui::Ui, tipo: Tipo, modelo: Option<&Path>) -> Option<Depois> {
+fn cartao(ui: &mut egui::Ui, como: Comeco, modelo: Option<&Path>) -> Option<Depois> {
     let mut escolha = None;
     egui::Frame::new()
         .fill(utsim_ui_tema::colors::BAR)
@@ -985,12 +991,16 @@ fn cartao_do_tipo(ui: &mut egui::Ui, tipo: Tipo, modelo: Option<&Path>) -> Optio
             ui.vertical(|ui| {
                 let (r, _) =
                     ui.allocate_exact_size(egui::vec2(CARTAO, 170.0), egui::Sense::hover());
-                miniatura(ui, r, tipo);
-                ui.label(RichText::new(nome_tipo(tipo)).strong().size(16.0));
-                ui.allocate_ui(egui::vec2(CARTAO, 58.0), |ui| {
-                    ui.set_min_height(58.0);
+                miniatura(ui, r, como);
+                ui.label(
+                    RichText::new(t(&format!("tipo-{}", como.chave())))
+                        .strong()
+                        .size(16.0),
+                );
+                ui.allocate_ui(egui::vec2(CARTAO, 62.0), |ui| {
+                    ui.set_min_height(62.0);
                     ui.label(
-                        RichText::new(t(&format!("tipo-{}-desc", tipo.chave())))
+                        RichText::new(t(&format!("tipo-{}-desc", como.chave())))
                             .color(utsim_ui_tema::colors::TEXT_WEAK),
                     );
                 });
@@ -1000,7 +1010,7 @@ fn cartao_do_tipo(ui: &mut egui::Ui, tipo: Tipo, modelo: Option<&Path>) -> Optio
                             .add(utsim_ui_tema::widgets::primary(tx("app-virar")))
                             .clicked()
                         {
-                            escolha = Some(Depois::Importar(m.to_path_buf(), tipo));
+                            escolha = Some(Depois::Importar(m.to_path_buf(), como));
                         }
                         return;
                     }
@@ -1008,10 +1018,10 @@ fn cartao_do_tipo(ui: &mut egui::Ui, tipo: Tipo, modelo: Option<&Path>) -> Optio
                         .add(utsim_ui_tema::widgets::primary(tx("app-pronto")))
                         .clicked()
                     {
-                        escolha = Some(Depois::Novo(tipo, true));
+                        escolha = Some(Depois::Novo(como, true));
                     }
                     if ui.button(tx("app-em_branco")).clicked() {
-                        escolha = Some(Depois::Novo(tipo, false));
+                        escolha = Some(Depois::Novo(como, false));
                     }
                 });
             });
@@ -1019,11 +1029,11 @@ fn cartao_do_tipo(ui: &mut egui::Ui, tipo: Tipo, modelo: Option<&Path>) -> Optio
     escolha
 }
 
-fn miniatura(ui: &egui::Ui, r: egui::Rect, tipo: Tipo) {
-    let id = egui::Id::new(("miniatura", tipo.chave(), utsim_idiomas::atual().codigo()));
+fn miniatura(ui: &egui::Ui, r: egui::Rect, como: Comeco) {
+    let id = egui::Id::new(("miniatura", como.chave(), utsim_idiomas::atual().codigo()));
     let pronto: Pronto = ui.ctx().data_mut(|d| {
         d.get_temp_mut_or_insert_with(id, || {
-            let doc = modelos::modelo(tipo, &t);
+            let doc = como.modelo(&t);
             let rotas = rota::calcular(&doc);
             std::sync::Arc::new((doc, rotas))
         })

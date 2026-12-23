@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use utsim_fluxogramas_core::conferencia::{Peso, conferir};
+use utsim_fluxogramas_core::modelos::Comeco;
 use utsim_fluxogramas_core::{Documento, ErroArquivo, Simbolo, Tipo};
 use utsim_fluxogramas_core::{arrumar, importar, modelos, rota, saida};
 
@@ -44,19 +45,20 @@ fn limpo(d: &Documento, nome: &str) {
 
 #[test]
 fn modelos_prontos_sem_seta_por_dentro_de_forma() {
-    for tipo in Tipo::TODOS {
-        limpo(&modelos::modelo(tipo, &t), tipo.chave());
+    for c in Comeco::todos() {
+        limpo(&c.modelo(&t), c.chave());
     }
+    limpo(&modelos::industrial_proposto(&t), "proposto");
 }
 
 #[test]
 fn arrumar_duas_vezes_da_o_mesmo_desenho() {
-    for tipo in Tipo::TODOS {
-        let d = modelos::modelo(tipo, &t);
+    for c in Comeco::todos() {
+        let d = c.modelo(&t);
         let mut e = d.clone();
         arrumar::arrumar(&mut e);
-        assert_eq!(e, d, "{tipo:?}");
-        let mut vazio = Documento::novo(tipo);
+        assert_eq!(e, d, "{c:?}");
+        let mut vazio = c.vazio();
         arrumar::arrumar(&mut vazio);
     }
 }
@@ -101,12 +103,44 @@ fn modelo_ruim_da_erro() {
     std::fs::remove_file(&c).unwrap();
 }
 
+/// O básico deitado: cada passo do caminho reto fica à direita do anterior, as setas saem pela
+/// direita, e virar de volta dá o desenho de pé.
+#[test]
+fn o_horizontal_vai_da_esquerda_para_a_direita() {
+    let de_pe = modelos::modelo(Tipo::Basico, &t);
+    let mut d = de_pe.clone();
+    modelos::virar(&mut d, true);
+    assert!(d.deitado());
+    let x = |nome: &str| {
+        let f = d.formas.iter().find(|f| f.texto.ends_with(nome)).unwrap();
+        (f.centro(), f.id)
+    };
+    let reto = ["inicio", "receber", "estoque", "separar", "nota", "fim"].map(x);
+    for p in reto.windows(2) {
+        assert!(p[1].0.0 > p[0].0.0, "{reto:?}");
+        assert!((p[1].0.1 - p[0].0.1).abs() < 0.01, "{reto:?}");
+    }
+    let r = rota::calcular(&d);
+    let da_nota = d.ligacoes.iter().find(|l| l.para == reto[5].1).unwrap().id;
+    let rota = r.iter().find(|r| r.id == da_nota).unwrap();
+    assert_eq!(rota.pontos.len(), 2, "{rota:?}");
+    let volta = Documento::de_texto(&d.em_texto()).unwrap().0;
+    assert_eq!(volta, d);
+    assert!(
+        saida::mermaid(&d, ',', &t)
+            .unwrap()
+            .starts_with("flowchart LR")
+    );
+    modelos::virar(&mut d, false);
+    assert_eq!(d, de_pe);
+}
+
 /// Duas setas sem nenhuma forma em comum não andam na mesma linha nem se emendam: pareceriam
 /// uma seta só.
 #[test]
 fn setas_diferentes_nao_se_emendam() {
-    for tipo in Tipo::TODOS {
-        let d = modelos::modelo(tipo, &t);
+    for tipo in Comeco::todos() {
+        let d = tipo.modelo(&t);
         let rotas = rota::calcular(&d);
         let trechos = |r: &rota::Rota| -> Vec<[f64; 5]> {
             let caixa = |s: &[(f64, f64)]| {

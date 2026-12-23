@@ -8,8 +8,10 @@ As mudanças deste repositório ficam registradas aqui.
 - Folha de análise do fluxograma vertical: cabeçalho, uma linha por passo com os cinco símbolos e a linha que os liga, distância, tempo, quantidade, observações e quadro-resumo, em A4, com prévia na tela, em PDF, HTML e planilha com fórmulas.
 - Comparação do método atual com o proposto, com a economia de passos, tempo e distância; o proposto nasce de um clique.
 - Quantidade e observações em cada passo do processo.
+- Fluxograma horizontal, com modelo pronto na tela inicial; no básico, a direção do fluxo se escolhe nas propriedades.
 
 ### Mudou
+- "Processo industrial" passa a se chamar "Fluxograma vertical (carta de processo)", e as raias dizem que também são chamadas de multicolunas ou funcional.
 - O arquivo passa ao formato 2; os desenhos da 0.1.0 abrem normalmente.
 
 ## [fl-0.1.0] - 2026-12-23

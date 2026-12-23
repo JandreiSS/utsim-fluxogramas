@@ -138,11 +138,11 @@ carta-fora = Étapes hors du chemin principal : { $n }. Elles ne sont pas dans l
 ## Tipos de desenho
 
 tipo-basico = Logigramme simple
-tipo-basico-desc = Étapes, décisions et documents, du début à la fin. Convient à presque tout.
-tipo-industrial = Processus industriel
-tipo-industrial-desc = Opération, transport, contrôle, attente et stockage, avec temps, distance et totaux.
+tipo-basico-desc = Étapes, décisions et documents, de haut en bas. Convient à presque tout.
+tipo-industrial = Graphique de déroulement (carte de processus)
+tipo-industrial-desc = Un processus étudié symbole par symbole, avec temps, distance et la feuille d’analyse prête à imprimer.
 tipo-raias = Couloirs par responsable
-tipo-raias-desc = Une bande par personne ou service : montre qui fait quoi et où le travail change de mains.
+tipo-raias-desc = Une bande par personne ou service : qui fait quoi et où le travail change de mains. Aussi appelé multicolonne ou fonctionnel.
 tipo-negocio = Processus métier
 tipo-negocio-desc = Événements, tâches et branchements : des chemins au choix et des chemins en parallèle.
 tipo-sipoc = SIPOC
@@ -415,3 +415,12 @@ mod-industrial-obs_fila = Il y a toujours des pièces devant
 mod-industrial-obs_levar = La scie est dans un autre bâtiment
 mod-industrial-obs_perto = Scie à côté du magasin
 mod-industrial-obs_medir = Fait par l’opérateur du tour
+
+## Sens du flux
+
+tipo-horizontal = Logigramme horizontal
+tipo-horizontal-desc = Les mêmes étapes et décisions que le simple, de gauche à droite. Bien pour les pages en paysage et les diapositives.
+prop-direcao = Sens
+prop-direcao_baixo = Vers le bas
+prop-direcao_direita = Vers la droite
+prop-direcao_ajuda = Changer de sens réorganise le dessin. Vous pouvez annuler.

@@ -5,7 +5,7 @@
 use std::process::ExitCode;
 
 use utsim_fluxogramas_app::{App, ICONE, TITULO};
-use utsim_fluxogramas_core::Tipo;
+use utsim_fluxogramas_core::modelos::Comeco;
 
 /// O valor de `--<nome>=<valor>`, em qualquer posição.
 fn argumento(nome: &str) -> Option<String> {
@@ -25,14 +25,14 @@ fn main() -> ExitCode {
         "utsim-fluxogramas [--utsim-abrir=<arquivo.fluxo ou modelo.ron>] [--exemplo=<tipo>]\n  \
          abre a janela do UTSim Fluxogramas; com --utsim-abrir, já no desenho (ou no modelo do\n  \
          UTSim, como fluxograma industrial); com --exemplo, no modelo pronto do tipo: basico,\n  \
-         industrial, raias, negocio ou sipoc",
+         horizontal, industrial, raias, negocio ou sipoc",
     ) {
         return c;
     }
     // Um arquivo solto na linha de comando também abre (duplo clique no explorador).
     let abrir = argumento("utsim-abrir")
         .or_else(|| std::env::args().skip(1).find(|a| !a.starts_with("--")));
-    let exemplo = argumento("exemplo").and_then(|t| Tipo::de_chave(&t));
+    let exemplo = argumento("exemplo").and_then(|t| Comeco::de_chave(&t));
     let options = eframe::NativeOptions {
         viewport: utsim_ui_tema::janela::viewport(
             TITULO,

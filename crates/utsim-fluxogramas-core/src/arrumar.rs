@@ -258,7 +258,7 @@ fn arrumar_livre(doc: &mut Documento) {
     if g.nos.is_empty() {
         return;
     }
-    let deitado = doc.tipo.deitado();
+    let deitado = doc.deitado();
     let trilho = g.trilhos(&vec![0; g.nos.len()], false);
     let mut por_camada = vec![0.0; g.camada.iter().max().map_or(0, |m| m + 1)];
     let mut por_trilho = vec![0.0; trilho.iter().max().map_or(0, |m| m + 1)];

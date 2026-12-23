@@ -138,11 +138,11 @@ carta-fora = Passi fuori dal percorso principale: { $n }. Non entrano nei totali
 ## Tipos de desenho
 
 tipo-basico = Diagramma di flusso semplice
-tipo-basico-desc = Passi, decisioni e documenti, dall’inizio alla fine. Va bene per quasi tutto.
-tipo-industrial = Processo industriale
-tipo-industrial-desc = Operazione, trasporto, ispezione, attesa e stoccaggio, con tempo, distanza e totali.
+tipo-basico-desc = Passi, decisioni e documenti, dall’alto in basso. Va bene per quasi tutto.
+tipo-industrial = Diagramma verticale (carta del processo)
+tipo-industrial-desc = Lo studio di un processo, simbolo per simbolo, con tempo, distanza e il foglio di analisi pronto da stampare.
 tipo-raias = Corsie per responsabile
-tipo-raias-desc = Una fascia per persona o reparto: mostra chi fa cosa e dove il lavoro passa di mano.
+tipo-raias-desc = Una fascia per persona o reparto: chi fa cosa e dove il lavoro cambia mani. Detto anche multicolonna o funzionale.
 tipo-negocio = Processo aziendale
 tipo-negocio-desc = Eventi, attività e diramazioni: percorsi a scelta e percorsi in parallelo.
 tipo-sipoc = SIPOC
@@ -415,3 +415,12 @@ mod-industrial-obs_fila = Ci sono sempre pezzi davanti
 mod-industrial-obs_levar = La sega è in un altro edificio
 mod-industrial-obs_perto = Sega accanto al magazzino
 mod-industrial-obs_medir = Fatto dall’operatore del tornio
+
+## Direzione del flusso
+
+tipo-horizontal = Diagramma di flusso orizzontale
+tipo-horizontal-desc = Gli stessi passi e decisioni di quello semplice, da sinistra a destra. Adatto a pagine orizzontali e diapositive.
+prop-direcao = Direzione
+prop-direcao_baixo = Verso il basso
+prop-direcao_direita = Verso destra
+prop-direcao_ajuda = Cambiare direzione riordina il disegno. Si può annullare.

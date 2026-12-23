@@ -25,6 +25,75 @@ pub fn chaves() -> Vec<String> {
     anota.into_inner()
 }
 
+/// Um cartão da tela inicial: o tipo e, onde se escolhe, a direção.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Comeco {
+    pub tipo: Tipo,
+    pub horizontal: bool,
+}
+
+impl From<Tipo> for Comeco {
+    fn from(tipo: Tipo) -> Comeco {
+        Comeco {
+            tipo,
+            horizontal: false,
+        }
+    }
+}
+
+impl Comeco {
+    /// Os cartões, na ordem em que aparecem.
+    pub fn todos() -> Vec<Comeco> {
+        let mut v = Vec::new();
+        for tipo in Tipo::TODOS {
+            v.push(Comeco::from(tipo));
+            if tipo == Tipo::Basico {
+                v.push(Comeco {
+                    tipo,
+                    horizontal: true,
+                });
+            }
+        }
+        v
+    }
+
+    /// A chave dos textos e da linha de comando.
+    pub fn chave(self) -> &'static str {
+        if self.horizontal {
+            "horizontal"
+        } else {
+            self.tipo.chave()
+        }
+    }
+
+    pub fn de_chave(c: &str) -> Option<Comeco> {
+        let c = c.trim().to_lowercase();
+        Comeco::todos().into_iter().find(|x| x.chave() == c)
+    }
+
+    /// O desenho em branco.
+    pub fn vazio(self) -> Documento {
+        let mut d = Documento::novo(self.tipo);
+        d.horizontal = self.horizontal;
+        d
+    }
+
+    /// O modelo pronto.
+    pub fn modelo(self, t: Traduz<'_>) -> Documento {
+        let mut d = modelo(self.tipo, t);
+        if self.horizontal {
+            virar(&mut d, true);
+        }
+        d
+    }
+}
+
+/// Muda a direção do fluxo e arruma o desenho nela.
+pub fn virar(d: &mut Documento, horizontal: bool) {
+    d.horizontal = horizontal;
+    arrumar::arrumar(d);
+}
+
 /// O desenho pronto do tipo.
 pub fn modelo(tipo: Tipo, t: Traduz<'_>) -> Documento {
     let mut d = match tipo {

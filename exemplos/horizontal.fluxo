@@ -1,0 +1,112 @@
+{
+  "formato": 2,
+  "nome": "Atender um pedido",
+  "tipo": "basico",
+  "horizontal": true,
+  "unidade_tempo": "min",
+  "unidade_distancia": "m",
+  "formas": [
+    {
+      "id": 1,
+      "simbolo": "inicio",
+      "texto": "Início",
+      "x": 0.0,
+      "y": 40.0,
+      "w": 160.0,
+      "h": 40.0
+    },
+    {
+      "id": 2,
+      "simbolo": "dados",
+      "texto": "Receber o pedido",
+      "x": 220.0,
+      "y": 30.0,
+      "w": 200.0,
+      "h": 60.0
+    },
+    {
+      "id": 3,
+      "simbolo": "decisao",
+      "texto": "Tem em estoque?",
+      "x": 480.0,
+      "y": 0.0,
+      "w": 220.0,
+      "h": 120.0
+    },
+    {
+      "id": 4,
+      "simbolo": "processo",
+      "texto": "Separar os itens",
+      "x": 760.0,
+      "y": 30.0,
+      "w": 180.0,
+      "h": 60.0
+    },
+    {
+      "id": 5,
+      "simbolo": "processo",
+      "texto": "Comprar o que falta",
+      "x": 760.0,
+      "y": 160.0,
+      "w": 180.0,
+      "h": 60.0
+    },
+    {
+      "id": 6,
+      "simbolo": "documento",
+      "texto": "Emitir a nota",
+      "x": 1000.0,
+      "y": 20.0,
+      "w": 180.0,
+      "h": 80.0
+    },
+    {
+      "id": 7,
+      "simbolo": "fim",
+      "texto": "Fim",
+      "x": 1240.0,
+      "y": 40.0,
+      "w": 160.0,
+      "h": 40.0
+    }
+  ],
+  "ligacoes": [
+    {
+      "id": 8,
+      "de": 1,
+      "para": 2
+    },
+    {
+      "id": 9,
+      "de": 2,
+      "para": 3
+    },
+    {
+      "id": 10,
+      "de": 3,
+      "para": 4,
+      "texto": "Sim"
+    },
+    {
+      "id": 11,
+      "de": 3,
+      "para": 5,
+      "texto": "Não"
+    },
+    {
+      "id": 12,
+      "de": 5,
+      "para": 3
+    },
+    {
+      "id": 13,
+      "de": 4,
+      "para": 6
+    },
+    {
+      "id": 14,
+      "de": 6,
+      "para": 7
+    }
+  ]
+}

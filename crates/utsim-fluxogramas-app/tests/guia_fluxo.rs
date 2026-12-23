@@ -10,6 +10,7 @@ use eframe::egui::{Key, Modifiers, Rect, pos2, vec2};
 use guia::Pessoa;
 use utsim_fluxogramas_app::App;
 use utsim_fluxogramas_app::app::Formato;
+use utsim_fluxogramas_core::modelos::Comeco;
 use utsim_fluxogramas_core::{Documento, Lado, Tipo, rota};
 use utsim_idiomas::{Idioma, definir_nesta_thread};
 
@@ -148,7 +149,10 @@ fn do_primeiro_simbolo_a_pagina_impressa() {
     p.olhar();
     p.clicar("Início");
     p.clicar("Novo desenho");
-    p.clicar_n("Modelo pronto", Tipo::Industrial as usize);
+    let cartao = Comeco::todos()
+        .iter()
+        .position(|c| c.tipo == Tipo::Industrial);
+    p.clicar_n("Modelo pronto", cartao.unwrap());
     assert!(p.le("Carta de processo"));
     assert!(
         p.le("Do tempo total, 51,5 % é de operação."),

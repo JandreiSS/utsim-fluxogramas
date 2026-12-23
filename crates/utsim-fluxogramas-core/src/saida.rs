@@ -275,7 +275,7 @@ pub fn mermaid(doc: &Documento, decimal: char, t: Traduz<'_>) -> Option<String> 
     if doc.tipo == Tipo::Sipoc {
         return None;
     }
-    let mut s = String::from(if doc.tipo.deitado() {
+    let mut s = String::from(if doc.deitado() {
         "flowchart LR\n"
     } else {
         "flowchart TD\n"

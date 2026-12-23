@@ -51,7 +51,7 @@ bash scripts/verificar.sh                                           # termina co
 bash scripts/guia.sh <pasta>                                        # refaz o guia (Windows)
 ```
 
-`--exemplo` aceita `basico`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
+`--exemplo` aceita `basico`, `horizontal`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
 arquivo com `utsim-fluxogramas --utsim-abrir=<desenho.fluxo ou modelo.ron>`.
 
 ## Mudar o núcleo da família junto com o app

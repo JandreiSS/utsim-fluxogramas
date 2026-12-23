@@ -6,7 +6,7 @@ use utsim_fluxogramas_core::carta;
 use utsim_fluxogramas_core::conferencia::Peso;
 use utsim_fluxogramas_core::desenho::{self, Estilo, Paleta};
 use utsim_fluxogramas_core::editor::{self, Alinhar};
-use utsim_fluxogramas_core::{Documento, Editor, Forma, Lado, Simbolo, Tipo, forma};
+use utsim_fluxogramas_core::{Documento, Editor, Forma, Lado, Simbolo, Tipo, forma, modelos};
 use utsim_ui_tema::{campos, colors};
 
 use crate::app::{Aberto, COR_APP};
@@ -143,7 +143,7 @@ fn botao_alinhar(ui: &mut egui::Ui, como: Alinhar, pode: bool, nome: &str) -> bo
 pub fn paleta(ui: &mut egui::Ui, a: &mut Aberto, config: &Config) {
     ui.add_space(6.0);
     ui.label(
-        RichText::new(nome_tipo(a.ed.doc.tipo))
+        RichText::new(nome_tipo(&a.ed.doc))
             .strong()
             .color(colors::HEADING),
     );
@@ -212,7 +212,11 @@ pub fn direita(ui: &mut egui::Ui, a: &mut Aberto) {
             match (formas.as_slice(), setas.as_slice()) {
                 ([id], []) => da_forma(ui, &mut a.ed, *id),
                 ([], [id]) => da_seta(ui, a, *id),
-                ([], []) => do_documento(ui, &mut a.ed),
+                ([], []) => {
+                    if do_documento(ui, &mut a.ed) {
+                        a.mesa.enquadrar = true;
+                    }
+                }
                 (f, s) => {
                     titulo(ui, tx("prop-varias"));
                     let args = [("formas", vx(&f.len())), ("setas", vx(&s.len()))];
@@ -417,7 +421,8 @@ fn da_seta(ui: &mut egui::Ui, a: &mut Aberto, id: u32) {
     });
 }
 
-fn do_documento(ui: &mut egui::Ui, ed: &mut Editor) {
+/// As propriedades do desenho. Devolve se a direção mudou, e com ela o lugar de tudo.
+fn do_documento(ui: &mut egui::Ui, ed: &mut Editor) -> bool {
     titulo(ui, tx("prop-desenho"));
     campo(ui, ed, tx("prop-nome"), 1, |d| Some(&mut d.nome));
     if ed.doc.tipo == Tipo::Industrial {
@@ -433,6 +438,22 @@ fn do_documento(ui: &mut egui::Ui, ed: &mut Editor) {
     if ed.doc.tipo.aceita_raias() {
         raias(ui, ed);
     }
+    if !ed.doc.tipo.muda_direcao() {
+        return false;
+    }
+    let mut h = ed.doc.horizontal;
+    ui.label(tx("prop-direcao"));
+    ui.horizontal(|ui| {
+        ui.radio_value(&mut h, false, tx("prop-direcao_baixo"));
+        ui.radio_value(&mut h, true, tx("prop-direcao_direita"));
+    })
+    .response
+    .on_hover_text(tx("prop-direcao_ajuda"));
+    if h == ed.doc.horizontal {
+        return false;
+    }
+    ed.mudar(|d| modelos::virar(d, h));
+    true
 }
 
 fn raias(ui: &mut egui::Ui, ed: &mut Editor) {

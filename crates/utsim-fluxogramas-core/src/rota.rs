@@ -114,7 +114,7 @@ pub fn recalcular(doc: &Documento, antes: &[Rota], mexidas: Option<&BTreeSet<u32
 fn preco_lado(doc: &Documento, f: &Forma, lado: Lado, saindo: bool) -> f64 {
     use Lado::*;
     let escolhe = saindo && (f.simbolo == Simbolo::Decisao || f.simbolo.e_desvio());
-    let base = if doc.tipo.deitado() || doc.tipo == crate::Tipo::Sipoc {
+    let base = if doc.deitado() || doc.tipo == crate::Tipo::Sipoc {
         match (lado, saindo) {
             (Direita, true) | (Esquerda, false) => 0.0,
             (Cima | Baixo, true) if escolhe => 5.0,

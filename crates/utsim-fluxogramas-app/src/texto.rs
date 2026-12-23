@@ -4,7 +4,8 @@
 
 use std::fmt::Display;
 
-use utsim_fluxogramas_core::{Simbolo, Tipo};
+use utsim_fluxogramas_core::modelos::Comeco;
+use utsim_fluxogramas_core::{Documento, Simbolo};
 use utsim_idiomas::{Catalogo, Valor};
 
 /// Os textos do app nas cinco línguas, embutidos de `idiomas/`.
@@ -38,8 +39,13 @@ pub fn num(x: f64) -> String {
     utsim_fluxogramas_core::texto::numero(x, decimal())
 }
 
-pub fn nome_tipo(tipo: Tipo) -> String {
-    t(&format!("tipo-{}", tipo.chave()))
+/// O nome do tipo do desenho, como na tela inicial.
+pub fn nome_tipo(d: &Documento) -> String {
+    let como = Comeco {
+        tipo: d.tipo,
+        horizontal: d.horizontal,
+    };
+    t(&format!("tipo-{}", como.chave()))
 }
 
 pub fn nome_simbolo(s: Simbolo) -> String {
@@ -81,7 +87,7 @@ mod testes {
         for s in Simbolo::COLUNAS {
             chaves.push(format!("coluna-{}", s.chave()));
         }
-        for x in Tipo::TODOS {
+        for x in Comeco::todos() {
             chaves.push(format!("tipo-{}", x.chave()));
             chaves.push(format!("tipo-{}-desc", x.chave()));
         }

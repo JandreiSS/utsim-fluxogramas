@@ -10,6 +10,7 @@ use utsim_fluxogramas_app::relatorio::Folha;
 use utsim_fluxogramas_app::texto::t;
 use utsim_fluxogramas_app::{App, Tela};
 use utsim_fluxogramas_core::conferencia::{self, Peso};
+use utsim_fluxogramas_core::modelos::Comeco;
 use utsim_fluxogramas_core::{Documento, Tipo, modelos, rota};
 use utsim_idiomas::Idioma;
 use utsim_ui_tema::captura::{Captura, Imagem};
@@ -58,12 +59,14 @@ fn abertura_e_escolha_do_tipo() {
     let mut app = App::new(None);
     tela(&mut app, "abertura");
     app.tela = Tela::Novo;
-    tela(&mut app, "tipos");
+    let mut cap = Captura::new(contexto(), vec2(1440.0, 1100.0));
+    let img = cap.imagem(4, |ui| app.draw(ui));
+    conferir(&img, "tipos");
 }
 
 #[test]
 fn cada_tipo_na_mesa() {
-    for tipo in Tipo::TODOS {
+    for tipo in Comeco::todos() {
         let mut app = App::new(None);
         app.novo(tipo, true);
         tela(&mut app, &format!("mesa_{}", tipo.chave()));
@@ -122,8 +125,8 @@ fn modelo_do_utsim_importado() {
 fn modelos_prontos_nas_cinco_linguas() {
     for idioma in Idioma::TODOS {
         utsim_idiomas::definir_nesta_thread(Some(idioma));
-        for tipo in Tipo::TODOS {
-            let d = modelos::modelo(tipo, &t);
+        for tipo in Comeco::todos() {
+            let d = tipo.modelo(&t);
             let rotas = rota::calcular(&d);
             let onde = format!("{} {}", idioma.codigo(), tipo.chave());
             assert_eq!(rota::atravessadas(&d, &rotas), vec![], "{onde}");
@@ -275,9 +278,9 @@ fn cria_o_proposto_a_partir_do_atual() {
 #[test]
 fn exemplos_do_repositorio() {
     utsim_idiomas::definir_nesta_thread(Some(Idioma::PtBr));
-    for tipo in Tipo::TODOS {
+    for tipo in Comeco::todos() {
         let c = exemplos().join(format!("{}.fluxo", tipo.chave()));
-        let d = modelos::modelo(tipo, &t);
+        let d = tipo.modelo(&t);
         if std::env::var_os("UTSIM_GRAVAR_EXEMPLOS").is_some() {
             d.gravar(&c).unwrap();
         }

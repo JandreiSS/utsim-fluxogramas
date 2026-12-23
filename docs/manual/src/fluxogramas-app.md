@@ -11,8 +11,9 @@ Não precisa de um modelo de simulação, mas um modelo do UTSim pode virar um d
 | Tipo | Serve para |
 |---|---|
 | Fluxograma básico | passos, decisões e documentos, do início ao fim |
-| Processo industrial | operação, transporte, inspeção, espera e armazenagem, com tempo, distância e totais |
-| Raias por responsável | mostrar quem faz cada passo |
+| Fluxograma horizontal | o mesmo do básico, da esquerda para a direita |
+| Fluxograma vertical (carta de processo) | operação, transporte, inspeção, espera e armazenagem, com tempo, distância e a folha de análise |
+| Raias por responsável | mostrar quem faz cada passo; também chamado de multicolunas ou funcional |
 | Processo de negócio | eventos, tarefas e desvios, inclusive caminhos ao mesmo tempo |
 | SIPOC | o processo numa folha: fornecedores, entradas, etapas, saídas e clientes |
 
@@ -27,6 +28,8 @@ Não precisa de um modelo de simulação, mas um modelo do UTSim pode virar um d
 - **As setas se ajustam sozinhas:** elas dão a volta nas formas. Se quiser fixar o lado de onde
   uma seta sai ou aonde chega, escolha a seta e mude no painel da direita.
 - **Mover:** arraste. Para mover várias, marque uma área na folha ou use Shift com clique.
+- **Mudar a direção:** no básico, sem nada escolhido, o painel da direita troca entre **Para
+  baixo** e **Para a direita**. O desenho é arrumado de novo na direção escolhida.
 - **Arrumar:** põe tudo em ordem, seguindo as setas. Ctrl+Z desfaz.
 
 | Tecla | Faz |
@@ -48,7 +51,7 @@ Sem nada escolhido, o painel da direita tem a lista de raias: dê o nome, suba, 
 crie uma nova. A forma pertence à raia em que está. Arraste a linha entre duas raias para mudar
 a altura. O processo de negócio também aceita raias.
 
-## Processo industrial
+## Fluxograma vertical (carta de processo)
 
 Escolha uma forma e escreva o **tempo** e a **distância** no painel. A unidade é a que você
 quiser: ela fica nas propriedades do desenho. Embaixo aparecem os totais por símbolo do caminho
@@ -90,7 +93,7 @@ No menu **Exportar**:
 
 - **SVG** para colocar num documento e aumentar sem perder a nitidez;
 - **PNG** para colar em qualquer lugar;
-- **HTML** para abrir no navegador e imprimir; o processo industrial sai com a carta de processo;
+- **HTML** para abrir no navegador e imprimir; o fluxograma vertical sai com a carta de processo;
 - **Mermaid**, um texto que vira diagrama em páginas e documentos. O SIPOC não tem essa saída.
 
 A folha de análise tem as suas saídas no mesmo menu.
