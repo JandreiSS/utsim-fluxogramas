@@ -1,8 +1,7 @@
 # Créditos
 
-O que este app usa de terceiros e pede atribuição. A janela "Créditos" (comum à família, a
-partir da v0.27.0) mostra esta lista. Atualize o arquivo no mesmo commit que trouxer algo de
-fora: nome, autor, licença e endereço.
+O que este app usa de terceiros e pede atribuição. Atualize o arquivo no mesmo commit que
+trouxer algo de fora: nome, autor, licença e endereço.
 
 ## Ícones, imagens e sons
 
@@ -12,7 +11,7 @@ símbolos dos fluxogramas são desenhados pelo próprio app (`forma.rs` e `desen
 ## Dados
 
 Nada de terceiros. Os processos dos modelos prontos são inventados, e os dois modelos `.ron` de
-`exemplos/` vêm dos exemplos da família UTSim.
+`exemplos/` vêm dos exemplos do simulador UTSim.
 
 ## Código e algoritmos
 
