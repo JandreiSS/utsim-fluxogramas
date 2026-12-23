@@ -217,3 +217,33 @@ fn sipoc() {
         }
     });
 }
+
+#[test]
+fn blocos_soltos_separados_e_demais() {
+    let mut d = Documento::novo(Tipo::Blocos);
+    let ids: Vec<u32> = (0..5)
+        .map(|i| d.por_forma(Simbolo::Processo, &format!("B{i}"), 0.0, 100.0 * i as f64))
+        .collect();
+    let chaves = |d: &Documento| -> Vec<&str> {
+        let r = rota::calcular(d);
+        conferir(d, &r).iter().map(|a| a.chave).collect()
+    };
+    d.ligar(ids[0], ids[1], "");
+    d.ligar(ids[2], ids[3], "");
+    let c = chaves(&d);
+    assert!(
+        c.contains(&"solto") && c.contains(&"blocos_separados"),
+        "{c:?}"
+    );
+    d.ligar(ids[1], ids[2], "");
+    d.ligar(ids[3], ids[4], "");
+    // Sem início nem fim, e está certo.
+    assert_eq!(chaves(&d), Vec::<&str>::new());
+    let mut antes = ids[4];
+    for i in 5..13 {
+        let id = d.por_forma(Simbolo::Processo, "Mais um", 0.0, 100.0 * i as f64);
+        d.ligar(antes, id, "");
+        antes = id;
+    }
+    assert_eq!(chaves(&d), ["blocos_demais"]);
+}

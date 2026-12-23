@@ -98,6 +98,7 @@ pub fn virar(d: &mut Documento, horizontal: bool) {
 pub fn modelo(tipo: Tipo, t: Traduz<'_>) -> Documento {
     let mut d = match tipo {
         Tipo::Basico => basico(t),
+        Tipo::Blocos => blocos(t),
         Tipo::Industrial => industrial(t),
         Tipo::Raias => raias(t),
         Tipo::Negocio => negocio(t),
@@ -175,6 +176,32 @@ fn basico(t: Traduz<'_>) -> Documento {
             ("comprar", "estoque", ""),
             ("separar", "nota", ""),
             ("nota", "fim", ""),
+        ],
+    )
+}
+
+fn blocos(t: Traduz<'_>) -> Documento {
+    let nomes = [
+        "madeira",
+        "cortar",
+        "lixar",
+        "ferragens",
+        "montar",
+        "embalar",
+        "expedir",
+    ];
+    montar(
+        Tipo::Blocos,
+        t,
+        &[],
+        &nomes.map(|n| ((n, Simbolo::Processo), 0)),
+        &[
+            ("madeira", "cortar", ""),
+            ("cortar", "lixar", ""),
+            ("lixar", "montar", ""),
+            ("ferragens", "montar", ""),
+            ("montar", "embalar", ""),
+            ("embalar", "expedir", ""),
         ],
     )
 }

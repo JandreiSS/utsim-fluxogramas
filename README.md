@@ -1,8 +1,8 @@
 # UTSim Fluxogramas
 
-Um programa para Windows e Linux que desenha e confere fluxogramas de processo. Há cinco tipos:
-fluxograma básico, processo industrial (com tempo, distância e os totais da carta de processo),
-raias por responsável, processo de negócio e SIPOC. Cada tipo tem um modelo pronto e uma
+Um programa para Windows e Linux que desenha e confere fluxogramas de processo. Os tipos são
+fluxograma básico e horizontal, fluxograma de blocos, fluxograma vertical (com tempo, distância e a
+folha de análise da carta de processo), raias por responsável, processo de negócio e SIPOC. Cada tipo tem um modelo pronto e uma
 conferência que mostra o problema e diz o que fazer. O desenho sai em SVG, PNG, página para
 imprimir e texto Mermaid.
 
@@ -51,7 +51,7 @@ bash scripts/verificar.sh                                           # termina co
 bash scripts/guia.sh <pasta>                                        # refaz o guia (Windows)
 ```
 
-`--exemplo` aceita `basico`, `horizontal`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
+`--exemplo` aceita `basico`, `horizontal`, `blocos`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
 arquivo com `utsim-fluxogramas --utsim-abrir=<desenho.fluxo ou modelo.ron>`.
 
 ## Mudar o núcleo da família junto com o app

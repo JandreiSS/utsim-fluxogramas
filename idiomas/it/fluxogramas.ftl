@@ -424,3 +424,20 @@ prop-direcao = Direzione
 prop-direcao_baixo = Verso il basso
 prop-direcao_direita = Verso destra
 prop-direcao_ajuda = Cambiare direzione riordina il disegno. Si può annullare.
+
+## Diagramma a blocchi
+
+tipo-blocos = Diagramma a blocchi
+tipo-blocos-desc = Solo rettangoli e frecce: il processo in un colpo d’occhio, senza entrare nel dettaglio.
+conf-blocos_demais = Il disegno ha { $n } blocchi.
+conf-blocos_demais-fazer = Per una visione d’insieme, unisci i passi fino ad averne dodici o meno. Il dettaglio va in un altro diagramma.
+conf-blocos_separados = Il disegno ha { $n } parti non collegate.
+conf-blocos_separados-fazer = Traccia una freccia tra loro, o fai un disegno per ogni processo.
+mod-blocos = Fabbrica di tavoli
+mod-blocos-madeira = Ricevere il legno
+mod-blocos-cortar = Tagliare i pezzi
+mod-blocos-lixar = Levigare e verniciare
+mod-blocos-ferragens = Comprare la ferramenta
+mod-blocos-montar = Montare il tavolo
+mod-blocos-embalar = Imballare
+mod-blocos-expedir = Spedire

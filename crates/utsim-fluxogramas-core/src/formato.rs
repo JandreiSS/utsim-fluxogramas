@@ -23,6 +23,7 @@ const LONGE: f64 = 200_000.0;
 pub enum Tipo {
     #[default]
     Basico,
+    Blocos,
     Industrial,
     Raias,
     Negocio,
@@ -30,8 +31,9 @@ pub enum Tipo {
 }
 
 impl Tipo {
-    pub const TODOS: [Tipo; 5] = [
+    pub const TODOS: [Tipo; 6] = [
         Tipo::Basico,
+        Tipo::Blocos,
         Tipo::Industrial,
         Tipo::Raias,
         Tipo::Negocio,
@@ -42,6 +44,7 @@ impl Tipo {
     pub fn chave(self) -> &'static str {
         match self {
             Tipo::Basico => "basico",
+            Tipo::Blocos => "blocos",
             Tipo::Industrial => "industrial",
             Tipo::Raias => "raias",
             Tipo::Negocio => "negocio",
@@ -61,6 +64,7 @@ impl Tipo {
             Tipo::Basico | Tipo::Raias => &[
                 Inicio, Processo, Decisao, Documento, Dados, Conector, Fim, Nota,
             ],
+            Tipo::Blocos => &[Processo, Nota],
             Tipo::Industrial => &[
                 Inicio,
                 Operacao,
@@ -90,7 +94,7 @@ impl Tipo {
     /// O símbolo de um passo comum: o que nasce ao puxar uma seta para o vazio.
     pub fn passo(self) -> Simbolo {
         match self {
-            Tipo::Basico | Tipo::Raias => Simbolo::Processo,
+            Tipo::Basico | Tipo::Raias | Tipo::Blocos => Simbolo::Processo,
             Tipo::Industrial => Simbolo::Operacao,
             Tipo::Negocio => Simbolo::Tarefa,
             Tipo::Sipoc => Simbolo::Etapa,
@@ -104,7 +108,7 @@ impl Tipo {
 
     /// A pessoa escolhe se o fluxo desce ou vai para a direita.
     pub fn muda_direcao(self) -> bool {
-        self == Tipo::Basico
+        matches!(self, Tipo::Basico | Tipo::Blocos)
     }
 
     /// O tipo pode ter raias.

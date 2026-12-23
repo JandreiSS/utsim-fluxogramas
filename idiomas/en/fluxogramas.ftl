@@ -424,3 +424,20 @@ prop-direcao = Direction
 prop-direcao_baixo = Downwards
 prop-direcao_direita = To the right
 prop-direcao_ajuda = Changing the direction rearranges the drawing. You can undo it.
+
+## Block diagram
+
+tipo-blocos = Block flowchart
+tipo-blocos-desc = Only rectangles and arrows: the whole process at a glance, without the detail.
+conf-blocos_demais = The drawing has { $n } blocks.
+conf-blocos_demais-fazer = For an overview, merge steps until you have twelve or fewer. The detail goes in another flowchart.
+conf-blocos_separados = The drawing has { $n } parts that are not connected.
+conf-blocos_separados-fazer = Draw an arrow between them, or make one drawing per process.
+mod-blocos = Table factory
+mod-blocos-madeira = Receive the wood
+mod-blocos-cortar = Cut the parts
+mod-blocos-lixar = Sand and paint
+mod-blocos-ferragens = Buy the hardware
+mod-blocos-montar = Assemble the table
+mod-blocos-embalar = Pack
+mod-blocos-expedir = Ship

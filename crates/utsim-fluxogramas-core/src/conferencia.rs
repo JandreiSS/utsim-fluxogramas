@@ -37,7 +37,7 @@ pub struct Achado {
 }
 
 /// Todas as chaves possíveis e o peso de cada uma (os testes conferem os textos).
-pub const CHAVES: [(&str, Peso); 38] = [
+pub const CHAVES: [(&str, Peso); 40] = [
     ("vazio", Peso::Dica),
     ("sem_inicio", Peso::Erro),
     ("varios_inicios", Peso::Aviso),
@@ -76,6 +76,8 @@ pub const CHAVES: [(&str, Peso); 38] = [
     ("saida_sem_cliente", Peso::Aviso),
     ("cliente_sem_saida", Peso::Aviso),
     ("simbolo_estranho", Peso::Aviso),
+    ("blocos_demais", Peso::Dica),
+    ("blocos_separados", Peso::Aviso),
 ];
 
 fn peso(chave: &str) -> Peso {
@@ -198,6 +200,8 @@ pub fn conferir(doc: &Documento, rotas: &[Rota]) -> Vec<Achado> {
     comuns(doc, rotas, &fluxo, &mut l);
     if doc.tipo == Tipo::Sipoc {
         sipoc(doc, &fluxo, &mut l);
+    } else if doc.tipo == Tipo::Blocos {
+        blocos(&fluxo, &mut l);
     } else {
         caminhos(&fluxo, &mut l);
         match doc.tipo {
@@ -343,6 +347,39 @@ fn decisoes(fluxo: &Fluxo<'_>, l: &mut Lista) {
             _ if sai > 1 => l.por("duas_saidas", Some(Alvo::Forma(f.id)), &f.texto, sai),
             _ => {}
         }
+    }
+}
+
+/// A visão geral não pede início nem fim: basta que tudo se ligue e caiba numa olhada.
+fn blocos(fluxo: &Fluxo<'_>, l: &mut Lista) {
+    let n = fluxo.passos.len();
+    if n > 12 {
+        l.por("blocos_demais", None, "", n);
+    }
+    let mut visto = BTreeSet::new();
+    let mut partes = 0;
+    for f in &fluxo.passos {
+        if n > 1 && fluxo.n_sai(f.id) + fluxo.n_entra(f.id) == 0 {
+            l.forma("solto", f);
+            continue;
+        }
+        if !visto.insert(f.id) {
+            continue;
+        }
+        partes += 1;
+        let mut fila = vec![f.id];
+        while let Some(v) = fila.pop() {
+            let frente = fluxo.sai.get(&v).into_iter().flatten().map(|x| x.para);
+            let tras = fluxo.entra.get(&v).into_iter().flatten().map(|x| x.de);
+            for w in frente.chain(tras) {
+                if visto.insert(w) {
+                    fila.push(w);
+                }
+            }
+        }
+    }
+    if partes > 1 {
+        l.por("blocos_separados", None, "", partes);
     }
 }
 

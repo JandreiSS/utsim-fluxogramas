@@ -424,3 +424,20 @@ prop-direcao = Sens
 prop-direcao_baixo = Vers le bas
 prop-direcao_direita = Vers la droite
 prop-direcao_ajuda = Changer de sens réorganise le dessin. Vous pouvez annuler.
+
+## Schéma de blocs
+
+tipo-blocos = Schéma de blocs
+tipo-blocos-desc = Seulement des rectangles et des flèches : le processus d’un coup d’œil, sans le détail.
+conf-blocos_demais = Le dessin a { $n } blocs.
+conf-blocos_demais-fazer = Pour une vue d’ensemble, regroupez les étapes jusqu’à douze ou moins. Le détail va dans un autre logigramme.
+conf-blocos_separados = Le dessin a { $n } parties non reliées.
+conf-blocos_separados-fazer = Tracez une flèche entre elles, ou faites un dessin par processus.
+mod-blocos = Fabrique de tables
+mod-blocos-madeira = Recevoir le bois
+mod-blocos-cortar = Couper les pièces
+mod-blocos-lixar = Poncer et peindre
+mod-blocos-ferragens = Acheter la quincaillerie
+mod-blocos-montar = Assembler la table
+mod-blocos-embalar = Emballer
+mod-blocos-expedir = Expédier

@@ -424,3 +424,20 @@ prop-direcao = Direção
 prop-direcao_baixo = Para baixo
 prop-direcao_direita = Para a direita
 prop-direcao_ajuda = Mudar a direção arruma o desenho de novo. Dá para desfazer.
+
+## Fluxograma de blocos
+
+tipo-blocos = Fluxograma de blocos
+tipo-blocos-desc = Só retângulos e setas: a visão geral do processo, numa olhada, sem entrar no detalhe.
+conf-blocos_demais = O desenho tem { $n } blocos.
+conf-blocos_demais-fazer = Para uma visão geral, junte passos até ficar com doze ou menos. O detalhe vai em outro fluxograma.
+conf-blocos_separados = O desenho tem { $n } partes que não se ligam.
+conf-blocos_separados-fazer = Puxe uma seta entre elas, ou faça um desenho para cada processo.
+mod-blocos = Fábrica de mesas
+mod-blocos-madeira = Receber a madeira
+mod-blocos-cortar = Cortar as peças
+mod-blocos-lixar = Lixar e pintar
+mod-blocos-ferragens = Comprar as ferragens
+mod-blocos-montar = Montar a mesa
+mod-blocos-embalar = Embalar
+mod-blocos-expedir = Expedir

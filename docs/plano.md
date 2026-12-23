@@ -16,6 +16,7 @@ A diferença para um desenho solto: cada tipo tem os seus símbolos, um modelo p
 | Tipo | Símbolos | Direção do "arrumar" | Conferência própria |
 |---|---|---|---|
 | Básico | início, fim, processo, decisão, documento, dados, conector | para baixo ou, no fluxograma horizontal, para a direita | decisão com menos de duas saídas ou saída sem rótulo, conector sem par, passo com duas saídas sem decisão |
+| Blocos | retângulos e setas | para baixo ou para a direita | bloco solto, partes que não se ligam, mais de doze blocos; não pede início nem fim |
 | Fluxograma vertical (carta de processo) | operação, transporte, inspeção, espera, armazenagem, início, fim | para baixo | passo sem tempo, transporte sem distância; totais da carta de processo |
 | Raias | os do básico, em faixas por responsável | para a direita, na faixa | passo fora das raias, raia vazia, sem nome ou repetida |
 | Processo de negócio | eventos de início, meio e fim, tarefa, subprocesso, desvios exclusivo, paralelo e inclusivo | para a direita | desvio sem função, saída sem condição, paralelo que abre e não junta |

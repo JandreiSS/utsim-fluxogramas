@@ -424,3 +424,20 @@ prop-direcao = Dirección
 prop-direcao_baixo = Hacia abajo
 prop-direcao_direita = Hacia la derecha
 prop-direcao_ajuda = Cambiar la dirección reordena el dibujo. Se puede deshacer.
+
+## Diagrama de bloques
+
+tipo-blocos = Diagrama de bloques
+tipo-blocos-desc = Solo rectángulos y flechas: la visión general del proceso, de un vistazo, sin entrar en detalle.
+conf-blocos_demais = El dibujo tiene { $n } bloques.
+conf-blocos_demais-fazer = Para una visión general, junte pasos hasta quedar con doce o menos. El detalle va en otro diagrama.
+conf-blocos_separados = El dibujo tiene { $n } partes que no se conectan.
+conf-blocos_separados-fazer = Trace una flecha entre ellas, o haga un dibujo para cada proceso.
+mod-blocos = Fábrica de mesas
+mod-blocos-madeira = Recibir la madera
+mod-blocos-cortar = Cortar las piezas
+mod-blocos-lixar = Lijar y pintar
+mod-blocos-ferragens = Comprar los herrajes
+mod-blocos-montar = Montar la mesa
+mod-blocos-embalar = Embalar
+mod-blocos-expedir = Despachar

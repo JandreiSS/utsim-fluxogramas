@@ -173,6 +173,7 @@ fn fluxo(model: &Model, g: &FlowGraph, d: &mut Documento, t: Traduz<'_>) {
 
 fn simbolo(tipo: Tipo, s: Symbol) -> Simbolo {
     match (tipo, s) {
+        (Tipo::Blocos, _) => Simbolo::Processo,
         (Tipo::Negocio, Symbol::Inicio) => Simbolo::EventoInicio,
         (Tipo::Negocio, Symbol::Fim) => Simbolo::EventoFim,
         (Tipo::Negocio, _) => Simbolo::Tarefa,

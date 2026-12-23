@@ -25,7 +25,7 @@ fn main() -> ExitCode {
         "utsim-fluxogramas [--utsim-abrir=<arquivo.fluxo ou modelo.ron>] [--exemplo=<tipo>]\n  \
          abre a janela do UTSim Fluxogramas; com --utsim-abrir, já no desenho (ou no modelo do\n  \
          UTSim, como fluxograma industrial); com --exemplo, no modelo pronto do tipo: basico,\n  \
-         horizontal, industrial, raias, negocio ou sipoc",
+         horizontal, blocos, industrial, raias, negocio ou sipoc",
     ) {
         return c;
     }

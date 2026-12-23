@@ -974,7 +974,7 @@ enum Pediu {
 }
 
 /// A largura do miolo de um cartão de tipo.
-const CARTAO: f32 = 340.0;
+const CARTAO: f32 = 288.0;
 
 /// O modelo pronto e as rotas dele, guardados para a miniatura.
 type Pronto = std::sync::Arc<(Documento, Vec<Rota>)>;
@@ -990,15 +990,15 @@ fn cartao(ui: &mut egui::Ui, como: Comeco, modelo: Option<&Path>) -> Option<Depo
             ui.set_width(CARTAO);
             ui.vertical(|ui| {
                 let (r, _) =
-                    ui.allocate_exact_size(egui::vec2(CARTAO, 170.0), egui::Sense::hover());
+                    ui.allocate_exact_size(egui::vec2(CARTAO, 140.0), egui::Sense::hover());
                 miniatura(ui, r, como);
                 ui.label(
                     RichText::new(t(&format!("tipo-{}", como.chave())))
                         .strong()
                         .size(16.0),
                 );
-                ui.allocate_ui(egui::vec2(CARTAO, 62.0), |ui| {
-                    ui.set_min_height(62.0);
+                ui.allocate_ui(egui::vec2(CARTAO, 80.0), |ui| {
+                    ui.set_min_height(80.0);
                     ui.label(
                         RichText::new(t(&format!("tipo-{}-desc", como.chave())))
                             .color(utsim_ui_tema::colors::TEXT_WEAK),

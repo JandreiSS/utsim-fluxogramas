@@ -9,6 +9,7 @@ As mudanças deste repositório ficam registradas aqui.
 - Comparação do método atual com o proposto, com a economia de passos, tempo e distância; o proposto nasce de um clique.
 - Quantidade e observações em cada passo do processo.
 - Fluxograma horizontal, com modelo pronto na tela inicial; no básico, a direção do fluxo se escolhe nas propriedades.
+- Fluxograma de blocos: só retângulos e setas, para a visão geral do processo, com conferência própria.
 
 ### Mudou
 - "Processo industrial" passa a se chamar "Fluxograma vertical (carta de processo)", e as raias dizem que também são chamadas de multicolunas ou funcional.
