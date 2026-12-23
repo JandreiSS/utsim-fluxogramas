@@ -101,6 +101,45 @@ fn modelo_ruim_da_erro() {
     std::fs::remove_file(&c).unwrap();
 }
 
+/// Duas setas sem nenhuma forma em comum não andam na mesma linha nem se emendam: pareceriam
+/// uma seta só.
+#[test]
+fn setas_diferentes_nao_se_emendam() {
+    for tipo in Tipo::TODOS {
+        let d = modelos::modelo(tipo, &t);
+        let rotas = rota::calcular(&d);
+        let trechos = |r: &rota::Rota| -> Vec<[f64; 5]> {
+            let caixa = |s: &[(f64, f64)]| {
+                let (a, b) = (s[0], s[1]);
+                let deitado = f64::from(u8::from((a.1 - b.1).abs() < 0.01));
+                [
+                    deitado,
+                    a.0.min(b.0),
+                    a.1.min(b.1),
+                    a.0.max(b.0),
+                    a.1.max(b.1),
+                ]
+            };
+            r.pontos.windows(2).map(caixa).collect()
+        };
+        for (i, a) in rotas.iter().enumerate() {
+            for b in &rotas[i + 1..] {
+                let (la, lb) = (d.ligacao(a.id).unwrap(), d.ligacao(b.id).unwrap());
+                if la.de == lb.de || la.para == lb.para || la.de == lb.para || la.para == lb.de {
+                    continue;
+                }
+                for s in trechos(a) {
+                    for u in trechos(b).into_iter().filter(|u| u[0] == s[0]) {
+                        let dx = (s[1].max(u[1]) - s[3].min(u[3])).max(0.0);
+                        let dy = (s[2].max(u[2]) - s[4].min(u[4])).max(0.0);
+                        assert!(dx + dy >= 5.0, "{tipo:?}: {a:?} e {b:?}");
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn saidas_em_texto() {
     for tipo in Tipo::TODOS {

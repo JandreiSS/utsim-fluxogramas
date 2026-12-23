@@ -528,6 +528,8 @@ impl Documento {
         let bytes = std::fs::read(caminho).map_err(disco)?;
         let texto = String::from_utf8(bytes).map_err(|e| ErroArquivo::Conteudo(e.to_string()))?;
         let (mut d, n) = Documento::de_texto(&texto)?;
+        // Um desenho de quando a letra era menor: a forma cresce para o texto caber.
+        d.formas.iter_mut().for_each(forma::ajustar);
         if d.nome.trim().is_empty()
             && let Some(s) = caminho.file_stem()
         {

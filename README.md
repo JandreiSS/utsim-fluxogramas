@@ -1,11 +1,19 @@
 # UTSim Fluxogramas
 
-Este repositório tem o **UTSim Fluxogramas**, o app que desenha e confere fluxogramas de
-processo. Ele faz parte da família UTSim: cada app tem o seu repositório, e as bibliotecas que
-os apps compartilham ficam em `utsim-familia`.
+Um programa para Windows e Linux que desenha e confere fluxogramas de processo. Há cinco tipos:
+fluxograma básico, processo industrial (com tempo, distância e os totais da carta de processo),
+raias por responsável, processo de negócio e SIPOC. Cada tipo tem um modelo pronto e uma
+conferência que mostra o problema e diz o que fazer. O desenho sai em SVG, PNG, página para
+imprimir e texto Mermaid.
 
-O plano, com as próximas fases, está em [`docs/plano.md`](docs/plano.md). O manual de quem usa
-está em [`docs/manual/src/fluxogramas-app.md`](docs/manual/src/fluxogramas-app.md).
+![Um fluxograma básico na tela do programa](docs/guias/fluxo-principal/imagens/7_conferido.png)
+
+- **Para usar:** o [manual](docs/manual/src/fluxogramas-app.md) e o guia passo a passo, em
+  [`docs/guias/fluxo-principal/guia.html`](docs/guias/fluxo-principal/guia.html).
+- **Para saber o que vem depois:** o [plano](docs/plano.md).
+
+As bibliotecas que este app divide com os outros apps UTSim ficam no repositório
+[`utsim-familia`](https://github.com/JandreiSS/utsim-familia).
 
 ## Onde fica cada coisa
 
@@ -24,6 +32,7 @@ está em [`docs/manual/src/fluxogramas-app.md`](docs/manual/src/fluxogramas-app.
     `paineis.rs`: ferramentas, paleta, propriedades e conferência. `pintar.rs`: os traços na
     tela e no PNG.
   - `tests/`: as telas e os gestos, sem abrir janela (com `UTSIM_CAPTURAS=<pasta>` grava PNG).
+    `guia_fluxo.rs` segue o guia de uso passo a passo.
 - `exemplos/`: um desenho de cada tipo e dois modelos do UTSim para importar.
 - `idiomas/<língua>/fluxogramas.ftl`: os textos nas cinco línguas (pt-BR, en, es, fr, it).
 - `assets/icone/familia/`: o ícone; `fonte/fluxogramas.py` desenha os PNG e o ICO.
@@ -36,6 +45,7 @@ Precisa do Rust estável (https://rustup.rs) e do Git.
 cargo run --release -p utsim-fluxogramas-app                        # abre a janela
 cargo run --release -p utsim-fluxogramas-app -- --exemplo=raias     # abre num modelo pronto
 bash scripts/verificar.sh                                           # termina com "Tudo certo"
+bash scripts/guia.sh <pasta>                                        # refaz o guia (Windows)
 ```
 
 `--exemplo` aceita `basico`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um

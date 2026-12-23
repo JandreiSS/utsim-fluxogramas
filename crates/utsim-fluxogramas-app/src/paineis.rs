@@ -324,8 +324,8 @@ fn da_forma(ui: &mut egui::Ui, ed: &mut Editor, id: u32) {
             fx("prop-tempo", &[("u", vx(&ed.doc.unidade_tempo))]),
             fx("prop-distancia", &[("u", vx(&ed.doc.unidade_distancia))]),
         ];
-        ui.horizontal(|ui| campos::numero_opcional(ui, &rotulos[0], &mut tempo, Some(2)));
-        ui.horizontal(|ui| campos::numero_opcional(ui, &rotulos[1], &mut dist, Some(2)));
+        ui.horizontal(|ui| medida(ui, &rotulos[0], &mut tempo));
+        ui.horizontal(|ui| medida(ui, &rotulos[1], &mut dist));
         let bom = |v: Option<f64>| v.map(|x| if x.is_finite() { x.max(0.0) } else { 0.0 });
         let (tempo, dist) = (bom(tempo), bom(dist));
         if (tempo, dist) != (f.tempo, f.distancia) {
@@ -337,6 +337,22 @@ fn da_forma(ui: &mut egui::Ui, ed: &mut Editor, id: u32) {
         } else if !ui.input(|i| i.pointer.any_down()) && !ui.ctx().egui_wants_keyboard_input() {
             ed.terminar();
         }
+    }
+}
+
+/// Um tempo ou uma distância que pode faltar, com o decimal da língua.
+fn medida(ui: &mut egui::Ui, rotulo: &str, v: &mut Option<f64>) {
+    let mut tem = v.is_some();
+    if ui.checkbox(&mut tem, rotulo).changed() {
+        *v = tem.then_some(0.0);
+    }
+    if let Some(x) = v {
+        ui.add(
+            egui::DragValue::new(x)
+                .speed(0.1)
+                .custom_formatter(|x, _| num(x))
+                .custom_parser(campos::ler_numero),
+        );
     }
 }
 

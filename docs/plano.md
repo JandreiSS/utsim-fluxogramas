@@ -1,6 +1,6 @@
 # UTSim Fluxogramas: plano
 
-Um app específico de fluxogramas, com vários tipos. A versão 0.1.0 é a fase 1.
+Um app só para fluxogramas, de vários tipos. A versão 0.1.0 é a fase 1.
 
 ## Para quem é
 
@@ -26,7 +26,7 @@ que nunca é alcançado, formas sobrepostas, seta repetida.
 
 ## Formato do arquivo
 
-`<nome>.fluxo`: texto JSON, uma pasta não é preciso. Guarda `formato` (1), `nome`, `tipo`,
+`<nome>.fluxo`: um arquivo só, em texto JSON. Guarda `formato` (1), `nome`, `tipo`,
 `unidades`, `raias`, `formas` e `ligacoes`. A rota da seta **não** é gravada: sai do desenho,
 sempre igual para o mesmo arquivo. O lado de saída ou de chegada só é gravado quando a pessoa
 escolhe. Arquivo de versão mais nova não abre (com aviso); ligação para forma que não existe,

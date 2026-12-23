@@ -14,11 +14,13 @@ use crate::texto;
 const FOLGA: f64 = 15.0;
 const CURVA: f64 = 40.0;
 const CRUZAR: f64 = 30.0;
+/// Na mesma linha, a ponta de uma seta e o começo de outra a menos disto parecem uma só.
+const EMENDA: f64 = 14.0;
 const PORTA_DIVIDIDA: f64 = 60.0;
 /// Uma seta que chega por onde outra sai se confunde com ela: só quando não há outro jeito.
 const PORTA_MISTA: f64 = 500.0;
 /// O tamanho da letra e a altura do rótulo da seta.
-pub const LETRA_ROTULO: f64 = 12.0;
+pub const LETRA_ROTULO: f64 = 14.0;
 const ALTURA_ROTULO: f64 = 16.0;
 
 /// O caminho de uma ligação.
@@ -364,7 +366,7 @@ fn precos(
             if deitado {
                 if !junta {
                     for j in linhas(ys, c.y0 - 6.0, c.y0 + 6.0) {
-                        for i in trechos(xs, c.x0, c.x1) {
+                        for i in trechos(xs, c.x0 - EMENDA, c.x1 + EMENDA) {
                             t.h[j * nx + i] += 20.0 + 4.0 * (xs[i + 1] - xs[i]);
                         }
                     }
@@ -378,7 +380,7 @@ fn precos(
             } else {
                 if !junta {
                     for i in linhas(xs, c.x0 - 6.0, c.x0 + 6.0) {
-                        for j in trechos(ys, c.y0, c.y1) {
+                        for j in trechos(ys, c.y0 - EMENDA, c.y1 + EMENDA) {
                             t.v[j * nx + i] += 20.0 + 4.0 * (ys[j + 1] - ys[j]);
                         }
                     }

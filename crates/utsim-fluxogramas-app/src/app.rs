@@ -566,6 +566,8 @@ impl App {
         });
         if let Some(a) = &mut self.aberto {
             let agora = ui.input(|i| i.time);
+            // Antes dos painéis: o Enter que termina um campo é dele, não da forma escolhida.
+            a.mesa.campo_em_uso = ui.ctx().egui_wants_keyboard_input();
             egui::Panel::left("paleta")
                 .exact_size(178.0)
                 .resizable(false)

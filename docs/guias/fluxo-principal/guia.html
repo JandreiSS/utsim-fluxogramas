@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTSim Fluxogramas: do primeiro símbolo à página impressa</title>
+<style>
+@page { size: A4; margin: 16mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 11pt/1.45 "Segoe UI", system-ui, sans-serif; color: #1c2330; background: #fff; max-width: 178mm; margin: 0 auto; padding: 0; }
+h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 2mm; }
+h2 { font-size: 15pt; margin: 8mm 0 2mm; padding-top: 2mm; border-top: 2px solid #D9A514; break-after: avoid; }
+p { margin: 0 0 2.5mm; }
+.sub { color: #55607a; font-size: 12pt; margin-bottom: 5mm; }
+ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 1.2mm; }
+figure { margin: 3mm 0; break-inside: avoid; }
+figure img { display: block; max-width: 100%; border-radius: 3px; }
+.ver { background: #eaf6ee; border-left: 4px solid #2f8f4e; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.nota { background: #f2f4f9; border-left: 4px solid #8a95ad; padding: 2mm 3mm; margin: 2mm 0 3mm; break-inside: avoid; }
+.n { display: inline-block; min-width: 5mm; height: 5mm; line-height: 5mm; border-radius: 50%; background: #ff8a1f; color: #000; text-align: center; font-size: 9pt; font-weight: 600; }
+.pagina { break-before: page; border-top: 0; margin-top: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; }
+th, td { border: 1px solid #b9c1d1; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th { background: #eef2fb; font-size: 10pt; }
+.linhas td { height: 10.5mm; }
+.caixa { border: 1px solid #b9c1d1; height: 27mm; margin: 1mm 0 4mm; }
+.junto { break-inside: avoid; }
+@media screen { body { padding: 10mm 5mm; } }
+</style>
+</head>
+<body>
+
+<h1>Do primeiro símbolo à página impressa</h1>
+<p class="sub">Guia do UTSim Fluxogramas 0.1.0 para quem nunca abriu o programa</p>
+
+<p>Você vai desenhar o que acontece quando uma máquina para por defeito. Ao terminar, você terá:</p>
+<ul>
+<li>escolhido o tipo certo de fluxograma;</li>
+<li>posto os passos na folha e ligado uns aos outros com setas;</li>
+<li>arrumado o desenho com um clique e corrigido o que a conferência apontou;</li>
+<li>salvado o desenho e gerado uma página para imprimir;</li>
+<li>lido uma <strong>carta de processo</strong>, a tabela que soma o tempo e a distância de cada passo.</li>
+</ul>
+<p>Use os mesmos textos daqui, para comparar a sua tela com as figuras. Os números em laranja nas figuras são os dos passos. Errou? <strong>Ctrl+Z</strong> desfaz.</p>
+
+<div class="junto">
+<h2>1. Escolha o tipo de fluxograma</h2>
+<table>
+<tr><th style="width:32%">Tipo</th><th>Use quando quiser mostrar</th></tr>
+<tr><td>Fluxograma básico</td><td>os passos e as decisões de um trabalho, do início ao fim</td></tr>
+<tr><td>Processo industrial</td><td>o caminho de uma peça na fábrica, com o tempo e a distância de cada passo</td></tr>
+<tr><td>Raias por responsável</td><td>quem faz cada passo e onde o trabalho troca de mãos</td></tr>
+<tr><td>Processo de negócio</td><td>um processo com esperas, prazos e caminhos que andam ao mesmo tempo</td></tr>
+<tr><td>SIPOC</td><td>o processo inteiro numa folha: fornecedores, entradas, etapas, saídas e clientes</td></tr>
+</table>
+</div>
+<p>Aqui vamos usar o fluxograma básico.</p>
+<ol>
+<li>Abra o UTSim Fluxogramas e clique em <strong>Novo desenho</strong> <span class="n">1</span>.</li>
+<li>No cartão "Fluxograma básico", clique em <strong>Em branco</strong> <span class="n">2</span>.</li>
+</ol>
+<figure><img src="imagens/1_abertura.png" alt="A abertura, com Novo desenho marcado" style="width:110mm"></figure>
+<figure><img src="imagens/2_tipos.png" alt="Os cinco tipos de desenho, com Em branco marcado" style="width:112mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> uma folha vazia, com os símbolos à esquerda e o aviso "Arraste um símbolo da esquerda para cá".</p>
+
+<h2>2. Ponha os passos na folha</h2>
+<ol>
+<li>Arraste o símbolo <strong>Início</strong> <span class="n">1</span> para o alto da folha, no meio.</li>
+<li>O cursor já está dentro da forma <span class="n">2</span>. Escreva <strong>Máquina parou</strong> e aperte Enter.</li>
+<li>Agora <strong>clique</strong> no símbolo <strong>Processo</strong> <span class="n">3</span>, sem arrastar. O passo novo nasce embaixo, já ligado ao anterior.</li>
+<li>Escreva <strong>Achar a peça com defeito</strong> <span class="n">4</span> e aperte Enter.</li>
+</ol>
+<figure><img src="imagens/3_passos.png" alt="Os dois primeiros passos na folha" style="width:118mm"></figure>
+<p>Faça o mesmo com os três que faltam. Clique no símbolo, escreva e aperte Enter:</p>
+<ol start="5">
+<li><strong>Decisão:</strong> Tem no estoque?</li>
+<li><strong>Processo:</strong> Trocar a peça</li>
+<li><strong>Fim:</strong> Máquina liberada</li>
+</ol>
+<figure><img src="imagens/4_coluna.png" alt="Os cinco passos em coluna, já ligados" style="width:128mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> cinco formas numa coluna, com uma seta entre cada uma e a seguinte. À direita, a conferência avisa em vermelho que a decisão tem uma saída só. É o que vamos resolver agora.</p>
+<p class="nota">O clique continua a partir da forma <strong>escolhida</strong>, a que tem o contorno dourado. Se clicar no vazio, nada fica escolhido: clique na forma de onde quer continuar. Para mudar um texto, dê dois cliques nele.</p>
+
+<h2>3. Ligue as formas</h2>
+<p>A decisão precisa de um segundo caminho: o que fazer quando não há a peça.</p>
+<ol>
+<li>Passe o mouse sobre <strong>Tem no estoque?</strong>. Aparecem bolinhas na borda. Aperte o botão do mouse na bolinha da direita <span class="n">1</span> e arraste.</li>
+<li>Solte num lugar vazio, à direita <span class="n">2</span>. Nasce um passo já ligado. Escreva <strong>Comprar a peça</strong> e aperte Enter.</li>
+<li>Agora ligue duas formas que já existem: puxe a bolinha de baixo de <strong>Comprar a peça</strong> e solte em cima de <strong>Trocar a peça</strong>.</li>
+</ol>
+<figure><img src="imagens/5_bolinhas.png" alt="As bolinhas da decisão e o lugar onde soltar" style="width:92mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> seis formas e seis setas. As setas dão a volta nas formas sozinhas.</p>
+
+<h2>4. Arrume o desenho</h2>
+<ol>
+<li>Na barra do alto, clique em <strong>Arrumar</strong> <span class="n">1</span>.</li>
+<li>Clique num lugar vazio da folha, para não deixar nada escolhido.</li>
+</ol>
+<figure><img src="imagens/6_arrumado.png" alt="O desenho arrumado, com avisos na conferência" style="width:140mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> as formas alinhadas e com espaços iguais. "Comprar a peça" foi para a coluna, porque vem antes da troca, e a outra saída da decisão dá a volta pela direita. O aviso da conferência agora é amarelo e fala de respostas.</p>
+
+<h2>5. Leia a conferência</h2>
+<p>A conferência fica no painel da direita. Cada aviso diz o problema e, embaixo, o que fazer. O vermelho é um erro, e o amarelo, algo que falta. Clicar num aviso mostra a forma. Neste desenho, falta escrever a resposta nas duas saídas da decisão.</p>
+<ol>
+<li>Dê dois cliques na seta que vai da decisão para <strong>Trocar a peça</strong>. Escreva <strong>Sim</strong> <span class="n">1</span> e aperte Enter.</li>
+<li>Dê dois cliques na seta que vai para <strong>Comprar a peça</strong>. Escreva <strong>Não</strong> <span class="n">2</span> e aperte Enter.</li>
+<li>Clique num lugar vazio e olhe a conferência de novo <span class="n">3</span>.</li>
+</ol>
+<figure><img src="imagens/7_conferido.png" alt="As respostas nas setas e a conferência sem avisos" style="width:140mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> "Nada a corrigir." em verde.</p>
+
+<h2>6. Salve e exporte</h2>
+<ol>
+<li>Sem nada escolhido, escreva <strong>Conserto de máquina</strong> no campo "Nome" <span class="n">1</span>, à direita.</li>
+<li>Clique em <strong>Salvar</strong> <span class="n">2</span>, escolha a pasta e confirme. Daqui em diante o programa salva sozinho.</li>
+<li>Clique em <strong>Exportar</strong> e em <strong>Página para imprimir (HTML)</strong> <span class="n">3</span>. Escolha a pasta e confirme.</li>
+<li>Abra o arquivo exportado com dois cliques. No navegador, aperte <strong>Ctrl+P</strong> para imprimir ou salvar em PDF.</li>
+</ol>
+<figure><img src="imagens/8_exportar.png" alt="O nome do desenho, o botão Salvar e o menu Exportar" style="width:150mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> "Exportado:" e o caminho do arquivo, na barra de baixo. No navegador, a página traz o título e o desenho em fundo claro.</p>
+<p class="nota">Para pôr o desenho num trabalho ou numa apresentação, exporte em <strong>PNG</strong> ou <strong>SVG</strong>. O <strong>texto Mermaid</strong> serve para páginas e documentos que transformam esse texto em diagrama.</p>
+
+<h2>7. Leia uma carta de processo</h2>
+<p>O tipo <strong>Processo industrial</strong> soma os tempos e as distâncias. Vamos ver num modelo pronto.</p>
+<ol>
+<li>Clique em <strong>Início</strong>, no alto à esquerda, e depois em <strong>Novo desenho</strong>.</li>
+<li>No cartão "Processo industrial", clique em <strong>Modelo pronto</strong>.</li>
+<li>No painel da direita, desça até <strong>Carta de processo</strong> <span class="n">1</span>.</li>
+</ol>
+<figure><img src="imagens/9_carta.png" alt="O modelo do eixo usinado e a carta de processo" style="width:140mm"></figure>
+<p>Cada linha da carta é um símbolo. As colunas dizem quantos passos há, quanto tempo levam e que distância a peça anda:</p>
+<table>
+<tr><th>Símbolo</th><th>O que é</th><th>Neste processo</th></tr>
+<tr><td>Operação</td><td>muda a peça</td><td>3 passos, 25,5 min</td></tr>
+<tr><td>Transporte</td><td>leva a peça de um lugar a outro</td><td>2 passos, 9 min, 83 m</td></tr>
+<tr><td>Inspeção</td><td>mede, conta ou confere</td><td>1 passo, 3 min</td></tr>
+<tr><td>Espera</td><td>a peça fica parada até o próximo passo</td><td>1 passo, 12 min</td></tr>
+<tr><td>Armazenagem</td><td>a peça fica guardada de propósito</td><td>1 passo, sem tempo escrito</td></tr>
+</table>
+<p>Só a operação muda a peça. Por isso a linha debaixo da tabela é a mais importante: <strong>do tempo total, 51,5 % é de operação</strong>. O resto é a peça andando, parada ou sendo medida. Veja o que acontece se a espera diminuir:</p>
+<div class="junto">
+<ol start="4">
+<li>Clique na forma <strong>Esperar o torno</strong> <span class="n">1</span>.</li>
+<li>No painel, clique no número ao lado de "Tempo (min)" <span class="n">2</span>, digite <strong>2</strong> e aperte Enter.</li>
+</ol>
+<figure><img src="imagens/10_espera.png" alt="O tempo da espera trocado para 2 e o novo resultado" style="width:140mm"></figure>
+<p class="ver"><strong>Você deve ver:</strong> o total cair de 49,5 para 39,5 min, e a parte de operação subir para 64,6 % <span class="n">3</span>.</p>
+</div>
+<p class="nota">Os totais seguem o caminho principal, isto é, a primeira seta de cada passo. Se houver ramos, o painel avisa quantos passos ficaram de fora.</p>
+
+<h2>8. Veja os outros tipos</h2>
+<p>Junto com este guia vem a pasta <strong>exemplos</strong>. Clique em <strong>Início</strong>. O programa pergunta sobre o eixo usinado, que você mudou: clique em <strong>Não salvar</strong>. Depois clique em <strong>Abrir um desenho</strong> e escolha um destes:</p>
+<ul>
+<li><strong>basico.fluxo</strong>, <strong>industrial.fluxo</strong>, <strong>raias.fluxo</strong>, <strong>negocio.fluxo</strong> e <strong>sipoc.fluxo</strong>: um de cada tipo. Os largos abrem pelo começo; clique em <strong>Ver tudo</strong>, embaixo, para ver o desenho inteiro.</li>
+<li><strong>celula_com_operadores.ron</strong> e <strong>aprovacao_de_compras.ron</strong>: modelos do simulador UTSim. Abra por <strong>Importar um modelo do UTSim</strong> e escolha em que tipo eles viram.</li>
+</ul>
+
+<h2 class="pagina">Para quem está testando</h2>
+<p>Anote enquanto usa, mesmo o que parecer pequeno. Não há resposta errada: se você travou, é o programa que precisa melhorar.</p>
+<table>
+<tr><th style="width:50%">Nome e função</th><th>Data</th></tr>
+<tr class="linhas"><td></td><td></td></tr>
+</table>
+<p><strong>Onde travei</strong></p>
+<table class="linhas">
+<tr><th style="width:18%">Passo (1 a 8)</th><th style="width:41%">O que eu tentei fazer</th><th>O que aconteceu</th></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td></tr>
+</table>
+<p><strong>O que não fez sentido</strong> (palavras, botões, símbolos, ordem das coisas)</p>
+<div class="caixa"></div>
+<p><strong>O que faltou</strong> para eu usar isto no meu trabalho</p>
+<div class="caixa"></div>
+<p><strong>Cheguei à página impressa?</strong> &nbsp; ☐ sim, sozinho &nbsp;&nbsp; ☐ sim, com ajuda &nbsp;&nbsp; ☐ não, parei no passo ____</p>
+
+</body>
+</html>

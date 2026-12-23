@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publica o UTSim Fluxogramas pelo launcher, como produto próprio (`fluxogramas`): monta a
-# pasta do programa, cifra, assina e grava o pacote e o manifesto na pasta de publicação (local). Não envia nada à internet: depois, 'utsim-publicar github' sobe o pacote e o
-# manifesto para o GitHub. O launcher já instalado passa a mostrar o produto; ele não precisa mudar.
+# pasta do programa, cifra, assina e grava o pacote e o manifesto na pasta de publicação (local). Não envia nada à internet: depois,
+# 'utsim-publicar github' sobe o pacote e o manifesto para o GitHub. O launcher já instalado passa a mostrar o produto; ele não precisa mudar.
 #
 # Uso: bash scripts/publicar-fluxogramas.sh <pasta_de_publicação> [canal] [versão]
 #   canal   padrão: estavel (o launcher 0.4.0 mostra todos; o canal só conta para launchers antigos)
@@ -52,7 +52,7 @@ fi
     --saida "$SAIDA" \
     --produto fluxogramas \
     --nome "UTSim Fluxogramas" \
-    --descricao "Fluxogramas de processo com conferência, da família UTSim" \
+    --descricao "Cinco tipos de fluxograma de processo, com conferência do desenho" \
     --subtitulo "Fluxogramas com conferência" \
     --autor "UTSim" \
     --cor "#D9A514" \

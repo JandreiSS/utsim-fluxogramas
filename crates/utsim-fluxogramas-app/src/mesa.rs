@@ -21,7 +21,7 @@ use crate::texto::{decimal, t, tx};
 const MENOR_ZOOM: f32 = 0.1;
 const MAIOR_ZOOM: f32 = 4.0;
 /// Abaixo disto o texto das formas não se lê.
-const LEGIVEL: f32 = 0.45;
+const LEGIVEL: f32 = 0.9;
 /// O alcance do mouse, em pontos da tela.
 const ALCANCE: f32 = 8.0;
 
@@ -60,6 +60,8 @@ pub struct Mesa {
     pub enquadrar: bool,
     /// O desenho acabou de abrir: um muito grande começa num tamanho que dá para ler.
     abrindo: bool,
+    /// Um campo dos painéis tinha o teclado no começo do quadro.
+    pub campo_em_uso: bool,
     /// As formas e as setas escolhidas (os ids não se repetem entre elas).
     pub escolha: BTreeSet<u32>,
     pub gesto: Gesto,
@@ -77,6 +79,7 @@ impl Default for Mesa {
             zoom: 1.0,
             enquadrar: true,
             abrindo: true,
+            campo_em_uso: false,
             escolha: BTreeSet::new(),
             gesto: Gesto::Nada,
             escrita: None,
@@ -272,7 +275,7 @@ pub fn mostrar(ui: &mut egui::Ui, a: &mut Aberto, config: &Config) {
     andar_e_ampliar(ui, a, &resp);
     mouse(ui, a, &resp, config);
     receber_da_paleta(ui, a, config);
-    if a.mesa.escrita.is_none() && !ui.ctx().egui_wants_keyboard_input() {
+    if a.mesa.escrita.is_none() && !a.mesa.campo_em_uso && !ui.ctx().egui_wants_keyboard_input() {
         teclado(ui, a, &resp);
     }
 

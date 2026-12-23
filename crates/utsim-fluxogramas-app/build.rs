@@ -9,7 +9,7 @@ fn main() {
         res.set("ProductName", "UTSim Fluxogramas");
         res.set(
             "FileDescription",
-            "UTSim Fluxogramas: desenhar e conferir fluxogramas, da família UTSim",
+            "UTSim Fluxogramas: desenhar e conferir fluxogramas de processo",
         );
         res.set("LegalCopyright", "© 2026 Jandrei");
         if let Err(e) = res.compile() {

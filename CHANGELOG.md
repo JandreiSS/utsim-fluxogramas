@@ -4,7 +4,7 @@ As mudanças deste repositório ficam registradas aqui.
 
 ## [Não lançado]
 
-## [fl-0.1.0] - 2026-12-22
+## [fl-0.1.0] - 2026-12-23
 
 ### Novo
 - UTSim Fluxogramas, a primeira versão: cinco tipos de desenho (fluxograma básico, processo industrial com tempo e distância, raias por responsável, processo de negócio e SIPOC), cada um com um modelo pronto.
@@ -13,3 +13,4 @@ As mudanças deste repositório ficam registradas aqui.
 - Totais da carta de processo por símbolo no processo industrial.
 - Um modelo do UTSim (`.ron`) vira um desenho editável de qualquer tipo.
 - Exportação em SVG, PNG, HTML para imprimir e texto Mermaid.
+- Guia de uso "Do primeiro símbolo à página impressa", em HTML e PDF, com os passos e as telas.

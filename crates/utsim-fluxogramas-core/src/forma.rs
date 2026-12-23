@@ -8,9 +8,9 @@ use crate::formato::{Forma, Simbolo};
 use crate::texto;
 
 /// O tamanho da letra dentro das formas, das observações e da altura de uma linha.
-pub const LETRA: f64 = 13.0;
-pub const LETRA_MENOR: f64 = 11.5;
-pub const LINHA: f64 = 17.0;
+pub const LETRA: f64 = 16.0;
+pub const LETRA_MENOR: f64 = 14.0;
+pub const LINHA: f64 = 20.0;
 /// O menor lado de uma forma.
 pub const MENOR: f64 = 20.0;
 /// A menor altura de uma raia.
@@ -24,7 +24,7 @@ const ONDA: f64 = 8.0;
 /// A área do símbolo no cartão do processo industrial.
 pub const AREA_SIMBOLO: f64 = 44.0;
 /// A largura do rótulo de fora (eventos e desvios).
-const ROTULO_FORA: f64 = 120.0;
+const ROTULO_FORA: f64 = 140.0;
 
 /// Um lado da forma.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -129,14 +129,15 @@ impl Ret {
 pub fn tamanho_padrao(s: Simbolo) -> (f64, f64) {
     use Simbolo::*;
     match s {
-        Inicio | Fim => (140.0, 40.0),
-        Processo | Dados | Nota => (160.0, 60.0),
-        Decisao => (180.0, 100.0),
-        Documento => (160.0, 80.0),
+        Inicio | Fim => (160.0, 40.0),
+        Processo | Nota => (180.0, 60.0),
+        Dados => (200.0, 60.0),
+        Decisao => (220.0, 120.0),
+        Documento => (180.0, 80.0),
         Conector | EventoInicio | EventoMeio | EventoFim => (40.0, 40.0),
-        Operacao | Transporte | Inspecao | Espera | Armazenagem => (220.0, 60.0),
-        Tarefa => (140.0, 60.0),
-        Subprocesso => (140.0, 80.0),
+        Operacao | Transporte | Inspecao | Espera | Armazenagem => (260.0, 60.0),
+        Tarefa => (160.0, 60.0),
+        Subprocesso => (160.0, 80.0),
         DesvioExclusivo | DesvioParalelo | DesvioInclusivo => (60.0, 60.0),
         Fornecedor | Entrada | Etapa | Saida | Cliente => (200.0, 40.0),
     }
