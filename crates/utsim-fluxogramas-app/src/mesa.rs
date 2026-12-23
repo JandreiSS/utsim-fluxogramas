@@ -146,6 +146,17 @@ impl Mesa {
         self.centro.1 += antes.1 - depois.1;
     }
 
+    /// Mostra o quadro inteiro.
+    pub fn enquadrar_tudo(&mut self, r: Ret) {
+        self.abrindo = false;
+        self.enquadrar_em(Some(r));
+    }
+
+    /// O arrasto em curso anda pela folha.
+    pub fn comecar_a_andar(&mut self) {
+        self.gesto = Gesto::Andar;
+    }
+
     fn enquadrar_em(&mut self, r: Option<Ret>) {
         self.enquadrar = false;
         let abrindo = std::mem::take(&mut self.abrindo);
@@ -272,7 +283,7 @@ pub fn mostrar(ui: &mut egui::Ui, a: &mut Aberto, config: &Config) {
         let tracos = desenho::desenhar(&a.ed.doc, &a.rotas, &estilo);
         a.mesa.enquadrar_em(desenho::limites(&tracos));
     }
-    andar_e_ampliar(ui, a, &resp);
+    andar_e_ampliar(ui, &mut a.mesa, &resp);
     mouse(ui, a, &resp, config);
     receber_da_paleta(ui, a, config);
     if a.mesa.escrita.is_none() && !a.mesa.campo_em_uso && !ui.ctx().egui_wants_keyboard_input() {
@@ -323,8 +334,8 @@ fn grade(p: &egui::Painter, m: &Mesa, paleta: Paleta) {
     }
 }
 
-fn andar_e_ampliar(ui: &egui::Ui, a: &mut Aberto, resp: &egui::Response) {
-    let m = &mut a.mesa;
+/// A roda anda, Ctrl com a roda amplia, e o botão do meio, o direito ou Espaço arrastam.
+pub fn andar_e_ampliar(ui: &egui::Ui, m: &mut Mesa, resp: &egui::Response) {
     if resp.contains_pointer() {
         let (fator, rolou, onde) =
             ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta, i.pointer.hover_pos()));

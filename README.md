@@ -2,7 +2,7 @@
 
 Um programa para Windows e Linux que desenha e confere fluxogramas de processo. Os tipos são
 fluxograma básico e horizontal, fluxograma de blocos, fluxograma vertical (com tempo, distância e a
-folha de análise da carta de processo), raias por responsável, processo de negócio e SIPOC. Cada tipo tem um modelo pronto e uma
+folha de análise da carta de processo), mapofluxograma sobre a planta, raias por responsável, processo de negócio e SIPOC. Cada tipo tem um modelo pronto e uma
 conferência que mostra o problema e diz o que fazer, e um relatório em PDF, HTML e planilha. O desenho sai em SVG, PNG, página para
 imprimir e texto Mermaid.
 
@@ -29,12 +29,15 @@ As bibliotecas que este app divide com os outros apps UTSim ficam no repositóri
     `pdf.rs` grava o PDF. `vertical.rs`: a folha de análise e a comparação de dois métodos;
     `planilha.rs`: a mesma folha em planilha, com fórmulas.
     `relatorio.rs`: o relatório de cada tipo.
+  - `mapa.rs`: o mapofluxograma (a planta, a escala, o percurso e as folhas). `figura.rs`: a
+    imagem da planta, lida, reduzida e guardada no arquivo.
   - `saida.rs`: SVG, HTML e Mermaid. `importar.rs`: do modelo do UTSim para o desenho.
   - `modelos.rs`: o modelo pronto de cada tipo.
 - `crates/utsim-fluxogramas-app/`: a janela (egui).
   - `app.rs`: abertura, escolha do tipo e arquivos. `mesa.rs`: mouse, teclado e zoom.
     `paineis.rs`: ferramentas, paleta, propriedades e conferência. `pintar.rs`: os traços na
     tela e no PNG. `relatorio.rs`: a prévia das folhas e o que vai no cabeçalho.
+    `mapa.rs`: a mesa do mapofluxograma.
   - `tests/`: as telas e os gestos, sem abrir janela (com `UTSIM_CAPTURAS=<pasta>` grava PNG).
     `guia_fluxo.rs` segue o guia de uso passo a passo.
 - `exemplos/`: um desenho de cada tipo e dois modelos do UTSim para importar.
@@ -52,7 +55,7 @@ bash scripts/verificar.sh                                           # termina co
 bash scripts/guia.sh <pasta>                                        # refaz o guia (Windows)
 ```
 
-`--exemplo` aceita `basico`, `horizontal`, `blocos`, `industrial`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
+`--exemplo` aceita `basico`, `horizontal`, `blocos`, `industrial`, `mapa`, `raias`, `negocio` e `sipoc`. Os outros apps abrem um
 arquivo com `utsim-fluxogramas --utsim-abrir=<desenho.fluxo ou modelo.ron>`.
 
 ## Mudar o núcleo da família junto com o app

@@ -2,11 +2,13 @@
 //! do app (WinAnsi), linhas e polígonos. Sem data dentro: as mesmas folhas dão os mesmos bytes.
 
 use std::fmt::Write as _;
+use std::io::Write as _;
 
 use utsim_ferramentas::relatorios::pdf::{encode, width};
 
 use crate::P;
 use crate::desenho::{Ancora, Cor, Traco};
+use crate::figura::Figura;
 use crate::folhas::Pagina;
 
 /// Um texto entre parênteses, com os bytes fora do ASCII em octal.
@@ -46,7 +48,38 @@ fn caminho(pts: &[P], h: f64, s: &mut String) {
     }
 }
 
-fn conteudo(p: &Pagina) -> String {
+/// Os bytes de um objeto com um fluxo dentro.
+fn fluxo(campos: &str, dados: &[u8]) -> Vec<u8> {
+    let mut v = format!("<< {campos} /Length {} >>\nstream\n", dados.len()).into_bytes();
+    v.extend_from_slice(dados);
+    v.extend_from_slice(b"\nendstream");
+    v
+}
+
+/// A imagem como objeto: o JPG vai como está; o PNG, os pontos comprimidos.
+fn imagem(f: &Figura) -> Vec<u8> {
+    let campos = |w: u32, h: u32, cores: &str, filtro: &str| {
+        format!(
+            "/Type /XObject /Subtype /Image /Width {w} /Height {h} /ColorSpace /{cores} \
+             /BitsPerComponent 8 /Filter /{filtro}"
+        )
+    };
+    if f.jpeg {
+        let cores = if f.cinza() { "DeviceGray" } else { "DeviceRGB" };
+        return fluxo(&campos(f.largura, f.altura, cores, "DCTDecode"), f.bytes());
+    }
+    let (w, h, pontos) = f.rgb(u32::MAX).unwrap_or((1, 1, vec![255; 3]));
+    let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+    // Escrever na memória não falha.
+    let dados = z
+        .write_all(&pontos)
+        .and_then(|()| z.finish())
+        .unwrap_or_default();
+    fluxo(&campos(w, h, "DeviceRGB", "FlateDecode"), &dados)
+}
+
+/// O conteúdo de uma folha; as imagens novas entram em `figuras`.
+fn conteudo(p: &Pagina, figuras: &mut Vec<Figura>) -> String {
     let mut s = String::from("1 j\n");
     let h = p.altura;
     for t in &p.tracos {
@@ -105,6 +138,21 @@ fn conteudo(p: &Pagina) -> String {
                     literal(texto)
                 );
             }
+            Traco::Imagem { ret, figura } => {
+                let i = figuras.iter().position(|f| f.mesma(figura));
+                let i = i.unwrap_or_else(|| {
+                    figuras.push(figura.clone());
+                    figuras.len() - 1
+                });
+                let _ = writeln!(
+                    s,
+                    "q {:.2} 0 0 {:.2} {:.2} {:.2} cm /I{i} Do Q",
+                    ret.largura(),
+                    ret.altura(),
+                    ret.x0,
+                    h - ret.y1
+                );
+            }
         }
     }
     s
@@ -112,54 +160,75 @@ fn conteudo(p: &Pagina) -> String {
 
 /// O arquivo PDF das folhas.
 pub fn pdf(folhas: &[Pagina], titulo: &str) -> Vec<u8> {
-    // 1: catálogo, 2: páginas, 3 e 4: letras, 5: informações; depois, dois por folha.
-    let mut objetos = vec![
-        "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
-        String::new(),
-    ];
+    let mut figuras = Vec::new();
+    let conteudos: Vec<String> = folhas.iter().map(|p| conteudo(p, &mut figuras)).collect();
+    // 1: catálogo, 2: páginas, 3 e 4: letras, 5: informações; depois as imagens e dois por
+    // folha.
+    let mut objetos: Vec<Vec<u8>> = vec![b"<< /Type /Catalog /Pages 2 0 R >>".to_vec(), Vec::new()];
     for nome in ["Helvetica", "Helvetica-Bold"] {
-        objetos.push(format!(
-            "<< /Type /Font /Subtype /Type1 /BaseFont /{nome} /Encoding /WinAnsiEncoding >>"
-        ));
+        objetos.push(
+            format!(
+                "<< /Type /Font /Subtype /Type1 /BaseFont /{nome} /Encoding /WinAnsiEncoding >>"
+            )
+            .into_bytes(),
+        );
     }
-    objetos.push(format!(
-        "<< /Title {} /Producer (UTSim Fluxogramas) >>",
-        literal(titulo)
-    ));
+    objetos.push(
+        format!(
+            "<< /Title {} /Producer (UTSim Fluxogramas) >>",
+            literal(titulo)
+        )
+        .into_bytes(),
+    );
+    let mut usa = String::new();
+    for (i, f) in figuras.iter().enumerate() {
+        objetos.push(imagem(f));
+        let _ = write!(usa, " /I{i} {} 0 R", objetos.len());
+    }
+    if !usa.is_empty() {
+        usa = format!(" /XObject <<{usa} >>");
+    }
     let mut filhas = String::new();
-    for p in folhas {
-        let c = conteudo(p);
+    for (p, c) in folhas.iter().zip(&conteudos) {
         let n = objetos.len() + 1;
         let _ = write!(filhas, "{n} 0 R ");
-        objetos.push(format!(
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents {} 0 R \
-             /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>",
-            p.largura,
-            p.altura,
-            n + 1
-        ));
-        objetos.push(format!("<< /Length {} >>\nstream\n{c}endstream", c.len()));
+        objetos.push(
+            format!(
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents {} 0 R \
+             /Resources << /Font << /F1 3 0 R /F2 4 0 R >>{usa} >> >>",
+                p.largura,
+                p.altura,
+                n + 1
+            )
+            .into_bytes(),
+        );
+        objetos.push(format!("<< /Length {} >>\nstream\n{c}endstream", c.len()).into_bytes());
     }
     objetos[1] = format!(
         "<< /Type /Pages /Kids [{}] /Count {} >>",
         filhas.trim_end(),
         folhas.len()
-    );
-    let mut s = String::from("%PDF-1.4\n");
+    )
+    .into_bytes();
+    let mut s = b"%PDF-1.4\n".to_vec();
     let mut lugares = Vec::new();
     for (i, o) in objetos.iter().enumerate() {
         lugares.push(s.len());
-        let _ = write!(s, "{} 0 obj\n{o}\nendobj\n", i + 1);
+        s.extend_from_slice(format!("{} 0 obj\n", i + 1).as_bytes());
+        s.extend_from_slice(o);
+        s.extend_from_slice(b"\nendobj\n");
     }
     let tabela = s.len();
-    let _ = write!(s, "xref\n0 {}\n0000000000 65535 f \n", objetos.len() + 1);
+    let mut fim = String::new();
+    let _ = write!(fim, "xref\n0 {}\n0000000000 65535 f \n", objetos.len() + 1);
     for l in lugares {
-        let _ = writeln!(s, "{l:010} 00000 n ");
+        let _ = writeln!(fim, "{l:010} 00000 n ");
     }
     let _ = write!(
-        s,
+        fim,
         "trailer\n<< /Size {} /Root 1 0 R /Info 5 0 R >>\nstartxref\n{tabela}\n%%EOF\n",
         objetos.len() + 1
     );
-    s.into_bytes()
+    s.extend_from_slice(fim.as_bytes());
+    s
 }

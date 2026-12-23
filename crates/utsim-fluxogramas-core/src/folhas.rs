@@ -361,5 +361,14 @@ fn levar(t: &Traco, k: f64, dx: f64, dy: f64) -> Traco {
             *negrito,
             texto,
         ),
+        Traco::Imagem { ret, figura } => Traco::Imagem {
+            ret: Ret::novo(
+                ret.x0 * k + dx,
+                ret.y0 * k + dy,
+                ret.largura() * k,
+                ret.altura() * k,
+            ),
+            figura: figura.clone(),
+        },
     }
 }

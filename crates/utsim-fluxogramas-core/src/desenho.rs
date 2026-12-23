@@ -2,6 +2,7 @@
 //! SVG pintam a mesma lista, então saem iguais.
 
 use crate::arrumar::{CABECALHO, COLUNA, centro_coluna};
+use crate::figura::Figura;
 use crate::forma::{self, AREA_SIMBOLO, LETRA, LETRA_MENOR, LINHA, Ret};
 use crate::formato::{Documento, Forma, Simbolo, Tipo};
 use crate::rota::{LETRA_ROTULO, Rota};
@@ -37,6 +38,8 @@ pub enum Traco {
         cor: Cor,
         texto: String,
     },
+    /// Uma imagem esticada no quadro.
+    Imagem { ret: Ret, figura: Figura },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -495,6 +498,7 @@ pub fn limites(tracos: &[Traco]) -> Option<Ret> {
                 };
                 por(Ret::novo(x0, y - tam * 0.7, w, tam * 1.4));
             }
+            Traco::Imagem { ret, .. } => por(*ret),
         }
     }
     r.map(|r| r.crescer(20.0))

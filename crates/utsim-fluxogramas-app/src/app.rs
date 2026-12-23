@@ -8,7 +8,9 @@ use std::path::{Path, PathBuf};
 use eframe::egui::{self, Color32, RichText};
 use utsim_fluxogramas_core::conferencia::{self, Achado};
 use utsim_fluxogramas_core::desenho::{self, Estilo, Paleta};
+use utsim_fluxogramas_core::figura::Figura;
 use utsim_fluxogramas_core::formato::{EXTENSAO, Metodo};
+use utsim_fluxogramas_core::mapa as nucleo_mapa;
 use utsim_fluxogramas_core::modelos::Comeco;
 use utsim_fluxogramas_core::{
     Documento, Editor, ErroArquivo, Rota, Tipo, importar, modelos, rota, saida,
@@ -18,6 +20,7 @@ use utsim_ui_tema::arquivos::{self, Filtro};
 use utsim_ui_tema::documento::{self, Clique, Evento, Guarda, Pedido, Situacao};
 
 use crate::config::Config;
+use crate::mapa;
 use crate::mesa::Mesa;
 use crate::relatorio::{self, Folha, Outro, Vista};
 use crate::texto::{decimal, fx, t, tx, vx};
@@ -92,6 +95,7 @@ pub struct Aberto {
     pub mesa: Mesa,
     /// A mesa ou as folhas de um relatório.
     pub vista: Vista,
+    pub mapa: mapa::Tela,
     pub folhas: RefCell<Option<relatorio::Guardadas>>,
     /// O desenho do outro método, para comparar.
     pub outro: Outro,
@@ -114,6 +118,7 @@ impl Aberto {
             parcial: false,
             mesa: Mesa::default(),
             vista: Vista::Desenho,
+            mapa: mapa::Tela::default(),
             folhas: RefCell::new(None),
             outro: Outro::default(),
             mudou_em: 0.0,
@@ -226,7 +231,11 @@ impl App {
             }
         }
         self.mensagem = None;
-        self.por(Aberto::novo(doc, None));
+        let mut a = Aberto::novo(doc, None);
+        if como.mapa {
+            a.vista = Vista::Mapa;
+        }
+        self.por(a);
     }
 
     /// Abre um `.fluxo`; um modelo do UTSim (`.ron`) vira fluxograma industrial.
@@ -273,6 +282,9 @@ impl App {
                 let mut a = Aberto::novo(doc, None);
                 // Ainda não está em arquivo nenhum: sair sem salvar pergunta.
                 a.salvo = Documento::novo(como.tipo);
+                if como.mapa {
+                    a.vista = Vista::Mapa;
+                }
                 self.por(a);
                 self.avisar(fx("app-importado", &[("n", vx(&n))]), false);
             }
@@ -379,12 +391,23 @@ impl App {
         a.ed.terminar();
         a.atualizar(None, a.mudou_em);
         let (doc, rotas) = (&a.ed.doc, &a.rotas);
+        let e = Estilo {
+            paleta: Paleta::CLARA,
+            decimal: decimal(),
+            t: &t,
+        };
+        // Com a planta na tela, a imagem que sai é a dela.
+        let tracos = if a.vista == Vista::Mapa && doc.mapa.tem_planta() {
+            nucleo_mapa::desenhar(doc, &e)
+        } else {
+            desenho::desenhar(doc, rotas, &e)
+        };
         let texto = match f {
             Formato::Png => {
-                let img = crate::pintar::imagem(doc, rotas).ok_or_else(|| tx("exp-vazio"))?;
+                let img = crate::pintar::imagem(&tracos).ok_or_else(|| tx("exp-vazio"))?;
                 return img.salvar_png(caminho).map_err(|e| e.to_string());
             }
-            Formato::Svg => saida::svg(doc, rotas, decimal(), &t),
+            Formato::Svg => saida::svg_de(&tracos, &doc.nome, &e.paleta),
             Formato::Html => {
                 let lingua = utsim_idiomas::atual().codigo();
                 saida::html(doc, rotas, decimal(), lingua, &t)
@@ -438,10 +461,10 @@ impl App {
             },
         };
         let Some(c) = self.lugar(
-            if v == Vista::Analise {
-                tx("rel-exportar")
-            } else {
-                tx("rel-exportar_relatorio")
+            match v {
+                Vista::Analise => tx("rel-exportar"),
+                Vista::Mapa => tx("mapa-exportar"),
+                _ => tx("rel-exportar_relatorio"),
             },
             filtro,
         ) else {
@@ -530,7 +553,7 @@ impl App {
         if !a.automatico || !a.sujo() || a.falhou.as_ref() == Some(&a.ed.doc) {
             return;
         }
-        if agora.is_some_and(|t| t - a.mudou_em < 1.0 || a.mesa.ocupada()) {
+        if agora.is_some_and(|t| t - a.mudou_em < 1.0 || a.mesa.ocupada() || a.mapa.ocupada()) {
             return;
         }
         if let Some(c) = a.caminho.clone() {
@@ -565,6 +588,72 @@ impl App {
         );
         if let Some(c) = r {
             self.pedir(Depois::Escolher(Some(c)));
+        }
+    }
+
+    fn escolher_imagem(&mut self) {
+        let filtro = Filtro {
+            nome: tx("mapa-filtro"),
+            extensoes: &["png", "jpg", "jpeg"],
+        };
+        let atual = self.pasta_atual();
+        let r = arquivos::procurar(arquivos::Tipo::Abrir, tx("mapa-imagem"), &[filtro], &atual);
+        if let Some(c) = r {
+            self.por_imagem(&c);
+        }
+    }
+
+    /// Põe a imagem do arquivo como planta do desenho aberto.
+    pub fn por_imagem(&mut self, caminho: &Path) {
+        // Uma foto de câmera passa longe disto.
+        const MAX: u64 = 200 * 1024 * 1024;
+        let lida = std::fs::metadata(caminho)
+            .and_then(|m| {
+                if m.len() > MAX {
+                    return Err(std::io::ErrorKind::FileTooLarge.into());
+                }
+                std::fs::read(caminho)
+            })
+            .map_err(|e| e.to_string())
+            .and_then(Figura::ler);
+        match (lida, &mut self.aberto) {
+            (Ok(f), Some(a)) => {
+                a.ed.mudar(|d| d.mapa.trocar_figura(f));
+                a.mapa = mapa::Tela::default();
+                self.mensagem = None;
+            }
+            (Err(e), _) => self.avisar(fx("mapa-erro_imagem", &[("e", vx(&e))]), true),
+            (Ok(_), None) => {}
+        }
+    }
+
+    fn escolher_planta(&mut self) {
+        let atual = self.pasta_atual();
+        let r = arquivos::procurar(
+            arquivos::Tipo::Abrir,
+            tx("mapa-modelo"),
+            &[arquivos::RON],
+            &atual,
+        );
+        if let Some(c) = r {
+            self.por_planta(&c);
+        }
+    }
+
+    /// Usa como planta os lugares de um modelo do UTSim.
+    pub fn por_planta(&mut self, caminho: &Path) {
+        match importar::importar_planta(caminho) {
+            Ok(m) if !m.tem_planta() => self.avisar(tx("mapa-modelo_vazio").into(), true),
+            Ok(m) => {
+                let Some(a) = &mut self.aberto else { return };
+                let n = a.ed.mudar(|d| {
+                    d.mapa = m;
+                    nucleo_mapa::casar_nomes(d)
+                });
+                a.mapa = mapa::Tela::default();
+                self.avisar(fx("mapa-postos", &[("n", vx(&n))]), false);
+            }
+            Err(e) => self.erro("app-erro_importar", caminho, &e),
         }
     }
 
@@ -634,19 +723,21 @@ impl App {
                     self.config.idioma = Some(i.codigo().to_string());
                     self.gravar_config();
                 }
-                if let Some(a) = self.aberto.as_mut().filter(|a| a.vista == Vista::Desenho) {
-                    a.mesa.controles_do_zoom(ui);
+                match &mut self.aberto {
+                    Some(a) if a.vista == Vista::Desenho => a.mesa.controles_do_zoom(ui),
+                    Some(a) if a.vista == Vista::Mapa => a.mapa.mesa.controles_do_zoom(ui),
+                    _ => {}
                 }
+                let vista = self.aberto.as_ref().map(|a| a.vista);
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     let (m, c) = match &self.mensagem {
                         Some((m, true)) => (m.as_str(), utsim_ui_tema::colors::ERROR),
                         Some((m, false)) => (m.as_str(), utsim_ui_tema::colors::TEXT_WEAK),
-                        None if self
-                            .aberto
-                            .as_ref()
-                            .is_some_and(|a| a.vista == Vista::Desenho) =>
-                        {
+                        None if vista == Some(Vista::Desenho) => {
                             (tx("app-dica_mesa"), utsim_ui_tema::colors::TEXT_WEAK)
+                        }
+                        None if vista == Some(Vista::Mapa) => {
+                            (tx("mapa-dica"), utsim_ui_tema::colors::TEXT_WEAK)
                         }
                         None => ("", utsim_ui_tema::colors::TEXT_WEAK),
                     };
@@ -670,7 +761,25 @@ impl App {
             let agora = ui.input(|i| i.time);
             // Antes dos painéis: o Enter que termina um campo é dele, não da forma escolhida.
             a.mesa.campo_em_uso = ui.ctx().egui_wants_keyboard_input();
-            if a.vista != Vista::Desenho {
+            if a.vista == Vista::Mapa {
+                egui::Panel::left("passos")
+                    .default_size(230.0)
+                    .min_size(178.0)
+                    .max_size(400.0)
+                    .show(ui, |ui| mapa::lista(ui, a));
+                let painel = egui::Panel::right("planta")
+                    .default_size(300.0)
+                    .min_size(240.0)
+                    .max_size(460.0)
+                    .show(ui, |ui| mapa::painel(ui, a))
+                    .inner;
+                let meio = egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, |ui| mapa::mostrar(ui, a))
+                    .inner;
+                a.atualizar(None, agora);
+                pedido = pedido.or(painel.or(meio).map(Pediu::Mapa));
+            } else if a.vista != Vista::Desenho {
                 a.outro
                     .atualizar(&a.ed.doc.estudo.comparar, a.caminho.as_deref());
                 a.atualizar(None, agora);
@@ -727,6 +836,16 @@ impl App {
             Some(Pediu::Automatico(l)) => self.definir_automatico(l),
             Some(Pediu::Exportar(f)) => self.exportar(f),
             Some(Pediu::Folha(v, f)) => self.exportar_folha(v, f),
+            Some(Pediu::Mapa(p)) => match p {
+                mapa::Pediu::Imagem => self.escolher_imagem(),
+                mapa::Pediu::Modelo => self.escolher_planta(),
+                mapa::Pediu::Exportar(f) => self.exportar_folha(Vista::Mapa, f),
+                mapa::Pediu::Desenho => {
+                    if let Some(a) = &mut self.aberto {
+                        a.vista = Vista::Desenho;
+                    }
+                }
+            },
             Some(Pediu::EscolherOutro) => self.escolher_outro(),
             Some(Pediu::CriarProposto) => self.pedir_proposto(),
             Some(Pediu::CopiarMermaid) => {
@@ -983,6 +1102,7 @@ enum Pediu {
     Folha(Vista, Folha),
     EscolherOutro,
     CriarProposto,
+    Mapa(mapa::Pediu),
     CopiarMermaid,
     Config,
 }
@@ -1058,7 +1178,11 @@ fn miniatura(ui: &egui::Ui, r: egui::Rect, como: Comeco) {
         decimal: decimal(),
         t: &t,
     };
-    let tracos = desenho::desenhar(&pronto.0, &pronto.1, &e);
+    let tracos = if como.mapa {
+        nucleo_mapa::desenhar(&pronto.0, &e)
+    } else {
+        desenho::desenhar(&pronto.0, &pronto.1, &e)
+    };
     let p = ui.painter().with_clip_rect(r);
     p.rect_filled(r, 6.0, crate::pintar::cor(e.paleta.fundo));
     if let Some(l) = desenho::limites(&tracos) {

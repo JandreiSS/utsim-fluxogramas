@@ -9,7 +9,7 @@ use utsim_fluxogramas_core::folhas::Pagina;
 use utsim_fluxogramas_core::formato::Metodo;
 use utsim_fluxogramas_core::relatorio::{self, Achado};
 use utsim_fluxogramas_core::vertical::{self, Pedido};
-use utsim_fluxogramas_core::{Documento, Tipo, planilha};
+use utsim_fluxogramas_core::{Documento, Tipo, mapa, planilha};
 use utsim_ui_tema::colors;
 
 use crate::app::Aberto;
@@ -23,13 +23,20 @@ pub enum Vista {
     Desenho,
     /// A folha de análise do fluxograma vertical.
     Analise,
+    /// Os passos em cima da planta.
+    Mapa,
     Relatorio,
 }
 
 impl Vista {
     pub fn do_tipo(tipo: Tipo) -> &'static [Vista] {
         match tipo {
-            Tipo::Industrial => &[Vista::Desenho, Vista::Analise, Vista::Relatorio],
+            Tipo::Industrial => &[
+                Vista::Desenho,
+                Vista::Analise,
+                Vista::Mapa,
+                Vista::Relatorio,
+            ],
             _ => &[Vista::Desenho, Vista::Relatorio],
         }
     }
@@ -38,6 +45,7 @@ impl Vista {
         match self {
             Vista::Desenho => tx("rel-desenho"),
             Vista::Analise => tx("rel-folha"),
+            Vista::Mapa => tx("rel-mapa"),
             Vista::Relatorio => tx("rel-relatorio"),
         }
     }
@@ -46,6 +54,7 @@ impl Vista {
         match self {
             Vista::Desenho => tx("rel-desenho_ajuda"),
             Vista::Analise => tx("rel-folha_ajuda"),
+            Vista::Mapa => tx("rel-mapa_ajuda"),
             Vista::Relatorio => tx("rel-relatorio_ajuda"),
         }
     }
@@ -157,6 +166,7 @@ pub fn folhas(a: &Aberto, v: Vista) -> Vec<Pagina> {
     let p = pedido(&a.ed.doc, a.outro.doc.as_ref());
     match v {
         Vista::Analise => vertical::folhas(&p),
+        Vista::Mapa => mapa::folhas(&p),
         _ => relatorio::folhas(&p, &a.rotas, &conferencia(a)),
     }
 }
@@ -173,7 +183,9 @@ pub fn bytes(a: &Aberto, v: Vista, f: Folha) -> Result<Vec<u8>, String> {
         Folha::Planilha => {
             let p = pedido(&a.ed.doc, a.outro.doc.as_ref());
             // No vertical, a planilha é a da folha: a que tem as contas.
-            if a.ed.doc.tipo == Tipo::Industrial {
+            if v == Vista::Mapa {
+                planilha::relatorio(nome, &[mapa::tabela(p.doc, p.decimal, p.t)])?
+            } else if a.ed.doc.tipo == Tipo::Industrial {
                 planilha::planilha(&p)?
             } else {
                 planilha::relatorio(nome, &relatorio::tabelas(&p, &conferencia(a)))?

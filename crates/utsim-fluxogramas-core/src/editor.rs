@@ -231,6 +231,8 @@ impl Editor {
             d.formas.retain(|f| !ids.contains(&f.id));
             d.ligacoes
                 .retain(|l| !ids.contains(&l.id) && !ids.contains(&l.de) && !ids.contains(&l.para));
+            d.mapa.lugares.retain(|id, _| !ids.contains(id));
+            d.mapa.dobras.retain(|id, _| !ids.contains(id));
         });
     }
 

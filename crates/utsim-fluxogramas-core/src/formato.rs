@@ -7,6 +7,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::forma::{self, Lado, Ret};
+use crate::mapa::Mapa;
 
 /// A versão do formato que este programa grava.
 pub const FORMATO: u32 = 2;
@@ -418,6 +419,9 @@ pub struct Documento {
     pub unidade_distancia: String,
     #[serde(default, skip_serializing_if = "Estudo::vazio")]
     pub estudo: Estudo,
+    /// A planta do mapofluxograma e o lugar de cada passo nela.
+    #[serde(default, skip_serializing_if = "Mapa::vazio")]
+    pub mapa: Mapa,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub raias: Vec<Raia>,
     #[serde(default)]
@@ -463,6 +467,7 @@ impl Documento {
             unidade_tempo: minutos(),
             unidade_distancia: metros(),
             estudo: Estudo::default(),
+            mapa: Mapa::default(),
             raias: Vec::new(),
             formas: Vec::new(),
             ligacoes: Vec::new(),
@@ -663,6 +668,6 @@ impl Documento {
         let antes = self.ligacoes.len();
         self.ligacoes
             .retain(|l| l.de != l.para && formas.contains(&l.de) && formas.contains(&l.para));
-        n + antes - self.ligacoes.len()
+        n + antes - self.ligacoes.len() + self.mapa.sanear(|id| formas.contains(&id))
     }
 }

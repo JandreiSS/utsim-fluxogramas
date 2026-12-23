@@ -276,3 +276,117 @@ fn uso_ao_acaso_nao_derruba() {
         }
     }
 }
+
+/// A planta como imagem: a do modelo pronto, desenhada num PNG.
+fn planta_em_png(b: &mut Banco) -> std::path::PathBuf {
+    use utsim_fluxogramas_core::desenho::{Estilo, Paleta};
+    use utsim_fluxogramas_core::modelos::Comeco;
+    b.app.novo(Comeco::de_chave("mapa").unwrap(), true);
+    let e = Estilo {
+        paleta: Paleta::CLARA,
+        decimal: ',',
+        t: &utsim_fluxogramas_app::texto::t,
+    };
+    let v = utsim_fluxogramas_core::mapa::planta(&b.a().ed.doc.mapa, &e);
+    let c = std::env::temp_dir().join(format!("utsim-fluxo-planta-{}.png", std::process::id()));
+    let img = utsim_fluxogramas_app::pintar::imagem(&v).unwrap();
+    img.salvar_png(&c).unwrap();
+    c
+}
+
+fn guardar(b: &mut Banco, nome: &str) {
+    if let Some(d) = std::env::var_os("UTSIM_CAPTURAS") {
+        let app = &mut b.app;
+        let img = b.cap.imagem(1, |ui| app.draw(ui));
+        let d = std::path::PathBuf::from(d);
+        std::fs::create_dir_all(&d).unwrap();
+        img.salvar_png(&d.join(format!("{nome}.png"))).unwrap();
+    }
+}
+
+/// Do vertical pronto ao mapa: a imagem, a escala por dois cliques, os passos por clique, uma
+/// dobra puxada da linha e as distâncias de volta no desenho.
+#[test]
+fn o_mapa_nasce_de_um_vertical_pronto() {
+    use utsim_fluxogramas_app::mapa::Modo;
+    use utsim_fluxogramas_app::relatorio::Vista;
+    use utsim_fluxogramas_core::mapa;
+    let mut b = Banco::novo(Tipo::Industrial, true);
+    let png = planta_em_png(&mut b);
+    b.app.novo(Tipo::Industrial, true);
+    b.a().vista = Vista::Mapa;
+    b.quadro(vec![]);
+    guardar(&mut b, "mapa_sem_planta");
+    b.app.por_imagem(&png);
+    let _ = std::fs::remove_file(&png);
+    for _ in 0..3 {
+        b.quadro(vec![]);
+    }
+    let q = b.a().ed.doc.mapa.quadro();
+    let na = |b: &mut Banco, x: f64, y: f64| {
+        let p = (q.x0 + x * q.largura(), q.y0 + y * q.altura());
+        b.a().mapa.mesa.na_tela(p)
+    };
+    // A escala: dois cliques e a medida.
+    b.a().mapa.modo = Modo::Escala(None);
+    for x in [0.1, 0.5] {
+        let p = na(&mut b, x, 0.95);
+        b.clicar(p);
+        descansar(&mut b);
+    }
+    assert_eq!(b.a().mapa.modo, Modo::Passos);
+    let e = b.a().ed.doc.mapa.escala.unwrap();
+    assert_eq!((e.mede, e.por_ponto()), (0.0, None));
+    b.a()
+        .ed
+        .mudar(|d| d.mapa.escala.as_mut().unwrap().mede = 30.0);
+    // Cada clique põe o próximo passo que falta; os transportes não pedem lugar.
+    for (x, y) in [
+        (0.1, 0.2),
+        (0.3, 0.7),
+        (0.4, 0.7),
+        (0.45, 0.7),
+        (0.5, 0.7),
+        (0.9, 0.2),
+    ] {
+        assert!(!mapa::percurso(&b.a().ed.doc).faltam.is_empty());
+        let p = na(&mut b, x, y);
+        b.clicar(p);
+        descansar(&mut b);
+    }
+    let p = mapa::percurso(&b.a().ed.doc);
+    assert!(p.faltam.is_empty(), "{:?}", p.faltam);
+    assert_eq!(b.a().mapa.passo, None);
+    assert_eq!(p.postos.len(), 8);
+    let antes = p.total.unwrap();
+    // Puxar a linha dobra o caminho e aumenta a distância; é um passo só para desfazer.
+    let (a, z) = (na(&mut b, 0.15, 0.325), na(&mut b, 0.1, 0.7));
+    b.arrastar(a, z);
+    assert_eq!(b.a().ed.doc.mapa.dobras.len(), 1);
+    let depois = mapa::percurso(&b.a().ed.doc).total.unwrap();
+    assert!(depois > antes + 1.0, "{antes} {depois}");
+    guardar(&mut b, "mapa_imagem");
+    b.tecla(Key::Z, Modifiers::COMMAND);
+    assert!(b.a().ed.doc.mapa.dobras.is_empty());
+    b.tecla(Key::Y, Modifiers::COMMAND);
+    descansar(&mut b);
+    // Dois cliques na dobra a tiram.
+    b.clicar(z);
+    b.clicar(z);
+    assert!(b.a().ed.doc.mapa.dobras.is_empty());
+    descansar(&mut b);
+    // Arrastar o símbolo muda o lugar; um clique solto não muda nada.
+    let (de, para) = (na(&mut b, 0.9, 0.2), na(&mut b, 0.8, 0.5));
+    b.arrastar(de, para);
+    let d = b.a().ed.doc.clone();
+    assert!(mapa::percurso(&d).postos[7].2.0 < q.x0 + 0.82 * q.largura());
+    descansar(&mut b);
+    let vazio = na(&mut b, 0.7, 0.9);
+    b.clicar(vazio);
+    assert_eq!(b.a().ed.doc, d);
+    // O arrasto no vazio anda pela planta.
+    let c = b.a().mapa.mesa.centro;
+    b.arrastar(vazio, vazio - vec2(80.0, 40.0));
+    assert!(b.a().mapa.mesa.centro.0 > c.0 + 20.0);
+    assert_eq!(b.a().ed.doc, d);
+}

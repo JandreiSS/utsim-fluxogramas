@@ -44,16 +44,18 @@ Não dá para reaproveitar o desenho (SVG com tamanhos próprios, sem mover form
 
 ## Fica de fora da fase 1
 
-Várias páginas, imagens, formas livres, estilos por forma, colaboração ao vivo, importar
-Mermaid, PDF direto (o HTML imprime em PDF pelo navegador).
+Várias páginas, imagens (a planta do mapofluxograma entrou na 0.2.0), formas livres, estilos por forma, colaboração ao vivo, importar
+Mermaid, PDF direto (entrou na 0.2.0, nos relatórios).
 
 ## Fases
 
 1. **Fase 1 (0.1.0)**: editor, cinco tipos, modelos prontos, conferência, importar modelo do
    UTSim, SVG, PNG, HTML e Mermaid.
-2. **Fase 2**: mapa de fluxo de valor, árvore de decisão, organograma e diagrama de blocos.
+2. **0.2.0**: folha de análise do vertical com a comparação de dois métodos, fluxograma horizontal,
+   fluxograma de blocos, relatório de cada tipo em PDF, HTML e planilha, e mapofluxograma.
+   **Depois, na fase 2**: mapa de fluxo de valor, árvore de decisão e organograma.
 3. **Fase 3**: conversa com os apps (abaixo), importar Mermaid, várias páginas no arquivo.
-4. **Fase 4**: comparar dois desenhos (antes e depois) e a carta de processo comparada.
+4. **Fase 4**: comparar dois desenhos (antes e depois) nos outros tipos.
 
 ## Conversa com os outros apps (depois)
 

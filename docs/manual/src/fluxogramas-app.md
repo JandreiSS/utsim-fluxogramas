@@ -14,6 +14,7 @@ Não precisa de um modelo de simulação, mas um modelo do UTSim pode virar um d
 | Fluxograma horizontal | o mesmo do básico, da esquerda para a direita |
 | Fluxograma de blocos | só retângulos e setas: a visão geral, sem o detalhe |
 | Fluxograma vertical (carta de processo) | operação, transporte, inspeção, espera e armazenagem, com tempo, distância e a folha de análise |
+| Mapofluxograma | os passos do vertical em cima da planta, com o caminho e a distância medida |
 | Raias por responsável | mostrar quem faz cada passo; também chamado de multicolunas ou funcional |
 | Processo de negócio | eventos, tarefas e desvios, inclusive caminhos ao mesmo tempo |
 | SIPOC | o processo numa folha: fornecedores, entradas, etapas, saídas e clientes |
@@ -76,6 +77,34 @@ quiser e salve com outro nome. O quadro-resumo passa a mostrar o atual, o propos
 Se os dois desenhos já existem, use **Escolher o outro desenho**. O exemplo
 `industrial_proposto.fluxo` já vem ligado ao `industrial.fluxo`.
 
+### O mapofluxograma
+
+O botão **Mapofluxograma**, em cima do desenho, põe os passos do vertical na planta. Nada é
+digitado de novo: são os mesmos passos.
+
+1. **Escolher a imagem** abre a planta em PNG ou JPG; uma foto do desenho também serve. A imagem
+   fica guardada dentro do arquivo `.fluxo`.
+2. **Marcar a escala**: clique em dois pontos cuja distância você conhece, por exemplo as pontas de
+   uma parede, e escreva quanto a linha vermelha mede.
+3. Clique na planta onde acontece cada passo. O app pede um de cada vez, na ordem. O transporte não
+   precisa de lugar: ele fica no meio do caminho entre o passo anterior e o seguinte.
+4. Puxe a linha do caminho para fazê-la passar pelo corredor. Dois cliques numa dobra a tiram.
+5. **Usar estas distâncias no desenho** escreve em cada transporte a distância medida. A folha de
+   análise acompanha.
+
+Arraste um símbolo para mudá-lo de lugar, ou escolha-o e aperte Del para tirá-lo da planta.
+Uma imagem de outro tamanho começa de novo; com uma do mesmo tamanho, os lugares ficam.
+
+Se dois passos ficam longe um do outro e não há transporte entre eles, o painel avisa: falta um
+passo no desenho.
+
+**Com um modelo do UTSim:** **Usar a planta de um modelo** desenha as máquinas do arquivo `.ron` no
+lugar delas, já na escala, e põe os passos que têm o mesmo nome. Um modelo importado como vertical
+ou como mapofluxograma já vem assim.
+
+Exporte em **PDF**, **HTML** ou **Planilha** no painel da direita. Com o mapa na tela, **SVG** e
+**PNG** do menu Exportar levam o mapa. O relatório do vertical também o inclui.
+
 ## O relatório
 
 O botão **Relatório**, em cima do desenho, mostra as folhas A4 prontas para imprimir. Todos os tipos
@@ -85,7 +114,7 @@ têm o seu, com o resumo, o desenho, a conferência e a parte própria:
 |---|---|
 | Básico e horizontal | os passos em ordem, cada decisão com as respostas, os caminhos do início ao fim e as voltas |
 | Blocos | os passos e quais blocos começam, juntam, dividem e terminam |
-| Vertical | a folha de análise, com a comparação dos dois métodos |
+| Vertical | a folha de análise, com a comparação dos dois métodos, e o mapofluxograma |
 | Raias | os passos, o que cada responsável faz e as trocas de mão de um para outro |
 | Processo de negócio | os passos, os desvios e, quando há raias, os responsáveis e as trocas de mão |
 | SIPOC | as cinco colunas em tabela |
@@ -117,7 +146,7 @@ No menu **Exportar**:
 - **HTML** para abrir no navegador e imprimir; o fluxograma vertical sai com a carta de processo;
 - **Mermaid**, um texto que vira diagrama em páginas e documentos. O SIPOC não tem essa saída.
 
-A folha de análise e o relatório têm as suas saídas no mesmo menu.
+A folha de análise, o mapofluxograma e o relatório têm as suas saídas no mesmo menu.
 
 ## O arquivo
 

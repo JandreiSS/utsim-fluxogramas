@@ -318,3 +318,49 @@ fn relatorio_de_cada_tipo() {
     }
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// O mapofluxograma nos três arquivos e nas imagens, e a planta de um modelo do UTSim.
+#[test]
+fn mapa_nos_arquivos() {
+    let d = pasta("mapa");
+    let guarda = |c: &Path| {
+        if let Some(p) = std::env::var_os("UTSIM_CAPTURAS") {
+            std::fs::copy(c, PathBuf::from(p).join(c.file_name().unwrap())).unwrap();
+        }
+    };
+    let mut app = App::new(None);
+    app.novo(Comeco::de_chave("mapa").unwrap(), true);
+    assert_eq!(app.aberto.as_ref().unwrap().vista, Vista::Mapa);
+    for f in Folha::TODAS {
+        let c = d.join(format!("mapa.{}", f.extensao()));
+        app.exportar_folha_em(Vista::Mapa, f, &c).unwrap();
+        guarda(&c);
+    }
+    for (f, nome) in [
+        (Formato::Png, "mapa_saida.png"),
+        (Formato::Svg, "mapa_saida.svg"),
+    ] {
+        app.exportar_em(f, &d.join(nome)).unwrap();
+        guarda(&d.join(nome));
+    }
+    // A imagem do mapa serve de planta para outro desenho.
+    app.novo(Tipo::Industrial, true);
+    app.aberto.as_mut().unwrap().vista = Vista::Mapa;
+    app.por_imagem(&d.join("mapa_saida.png"));
+    let a = app.aberto.as_mut().unwrap();
+    assert!(a.ed.doc.mapa.figura.is_some());
+    let id = a.ed.doc.formas[1].id;
+    a.ed.doc.mapa.lugares.insert(id, (300.0, 200.0));
+    tela(&mut app, "mapa_da_imagem");
+    let c = d.join("mapa_imagem.pdf");
+    app.exportar_folha_em(Vista::Mapa, Folha::Pdf, &c).unwrap();
+    guarda(&c);
+    app.importar(
+        &exemplos().join("celula_com_operadores.ron"),
+        Comeco::de_chave("mapa").unwrap(),
+    );
+    tela(&mut app, "mapa_do_modelo");
+    app.por_imagem(&exemplos().join("celula_com_operadores.ron"));
+    assert!(app.aberto.as_ref().unwrap().ed.doc.mapa.figura.is_none());
+    let _ = std::fs::remove_dir_all(&d);
+}

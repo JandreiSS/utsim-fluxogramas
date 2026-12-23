@@ -9,10 +9,11 @@ use utsim_diagram::graph::NodeKind;
 use utsim_diagram::{FlowGraph, Options, Symbol};
 use utsim_model::Model;
 
-use crate::Traduz;
 use crate::arrumar;
 use crate::forma;
 use crate::formato::{Documento, ErroArquivo, Simbolo, Tipo};
+use crate::mapa::{self, Mapa};
+use crate::{P, Traduz};
 
 /// Um passo tirado do modelo, antes de virar forma.
 struct Passo {
@@ -70,7 +71,27 @@ pub fn do_modelo(model: &Model, tipo: Tipo, t: Traduz<'_>) -> Documento {
         fluxo(model, &g, &mut d, t);
     }
     arrumar::arrumar(&mut d);
+    if tipo == Tipo::Industrial {
+        d.mapa = planta(model);
+        mapa::casar_nomes(&mut d);
+    }
     d
+}
+
+/// A planta do modelo: cada objeto no lugar dele.
+fn planta(model: &Model) -> Mapa {
+    let objetos: Vec<(String, P)> = model
+        .objects
+        .iter()
+        .map(|o| (legivel(&o.name), (o.position[0], o.position[1])))
+        .collect();
+    mapa::do_modelo(&objetos)
+}
+
+/// Lê só a planta de um modelo, para um desenho que já existe.
+pub fn importar_planta(caminho: &Path) -> Result<Mapa, ErroArquivo> {
+    let model = Model::load(caminho).map_err(|e| ErroArquivo::Conteudo(e.to_string()))?;
+    Ok(planta(&model))
 }
 
 fn fluxo(model: &Model, g: &FlowGraph, d: &mut Documento, t: Traduz<'_>) {

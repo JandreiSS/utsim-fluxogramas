@@ -5,6 +5,7 @@ use crate::Traduz;
 use crate::arrumar;
 use crate::forma;
 use crate::formato::{Documento, Metodo, Simbolo, Tipo};
+use crate::mapa::{Escala, Local};
 
 /// Uma forma do modelo: o apelido (e fim da chave do texto) e o símbolo.
 type Passo = (&'static str, Simbolo);
@@ -22,6 +23,7 @@ pub fn chaves() -> Vec<String> {
         modelo(tipo, &t);
     }
     industrial_proposto(&t);
+    com_mapa(&t);
     anota.into_inner()
 }
 
@@ -30,6 +32,8 @@ pub fn chaves() -> Vec<String> {
 pub struct Comeco {
     pub tipo: Tipo,
     pub horizontal: bool,
+    /// O fluxograma vertical que começa pela planta.
+    pub mapa: bool,
 }
 
 impl From<Tipo> for Comeco {
@@ -37,6 +41,7 @@ impl From<Tipo> for Comeco {
         Comeco {
             tipo,
             horizontal: false,
+            mapa: false,
         }
     }
 }
@@ -49,8 +54,14 @@ impl Comeco {
             v.push(Comeco::from(tipo));
             if tipo == Tipo::Basico {
                 v.push(Comeco {
-                    tipo,
                     horizontal: true,
+                    ..tipo.into()
+                });
+            }
+            if tipo == Tipo::Industrial {
+                v.push(Comeco {
+                    mapa: true,
+                    ..tipo.into()
                 });
             }
         }
@@ -61,6 +72,8 @@ impl Comeco {
     pub fn chave(self) -> &'static str {
         if self.horizontal {
             "horizontal"
+        } else if self.mapa {
+            "mapa"
         } else {
             self.tipo.chave()
         }
@@ -80,6 +93,9 @@ impl Comeco {
 
     /// O modelo pronto.
     pub fn modelo(self, t: Traduz<'_>) -> Documento {
+        if self.mapa {
+            return com_mapa(t);
+        }
         let mut d = modelo(self.tipo, t);
         if self.horizontal {
             virar(&mut d, true);
@@ -259,6 +275,53 @@ pub fn industrial_proposto(t: Traduz<'_>) -> Documento {
     d.formas[5].obs = t("mod-industrial-obs_medir");
     d.formas.iter_mut().for_each(forma::ajustar);
     arrumar::arrumar(&mut d);
+    d
+}
+
+/// O modelo industrial com a planta da oficina e cada passo no lugar dele. A distância medida
+/// na planta é a que está escrita nos transportes.
+pub fn com_mapa(t: Traduz<'_>) -> Documento {
+    /// Pontos da planta por metro.
+    const K: f64 = 20.0;
+    let mut d = modelo(Tipo::Industrial, t);
+    d.nome = t("mod-mapa");
+    let locais = [
+        ("almox", 0.0, 0.0, 12.0, 10.0),
+        ("escritorio", 18.0, 0.0, 10.0, 8.0),
+        ("corte", 17.0, 18.5, 7.0, 10.0),
+        ("torno", 25.0, 18.5, 12.0, 10.0),
+        ("montagem", 42.0, 14.0, 26.0, 14.5),
+        ("expedicao", 58.0, 0.0, 12.0, 10.0),
+    ];
+    for (nome, x, y, w, h) in locais {
+        d.mapa.locais.push(Local {
+            nome: t(&format!("mod-mapa-{nome}")),
+            x: x * K,
+            y: y * K,
+            w: w * K,
+            h: h * K,
+        });
+    }
+    d.mapa.escala = Some(Escala {
+        a: (0.0, 30.0 * K),
+        b: (10.0 * K, 30.0 * K),
+        mede: 10.0,
+    });
+    // Os transportes ficam no meio do caminho, sem lugar próprio.
+    let lugares = [
+        (1, (6.0, 5.0)),
+        (3, (22.0, 24.0)),
+        (4, (27.0, 24.0)),
+        (5, (31.0, 24.0)),
+        (6, (35.0, 24.0)),
+        (8, (64.0, 5.0)),
+    ];
+    for (i, (x, y)) in lugares {
+        d.mapa.lugares.insert(d.formas[i].id, (x * K, y * K));
+    }
+    for (i, (x, y)) in [(3, (6.0, 24.0)), (8, (35.0, 5.0))] {
+        d.mapa.dobras.insert(d.formas[i].id, vec![(x * K, y * K)]);
+    }
     d
 }
 

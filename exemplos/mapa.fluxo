@@ -1,0 +1,264 @@
+{
+  "formato": 2,
+  "nome": "Eixo usinado na oficina",
+  "tipo": "industrial",
+  "unidade_tempo": "min",
+  "unidade_distancia": "m",
+  "estudo": {
+    "produto": "Eixo de aço, 20 mm",
+    "setor": "Usinagem",
+    "metodo": "atual",
+    "autor": "",
+    "data": "",
+    "comparar": ""
+  },
+  "mapa": {
+    "locais": [
+      {
+        "nome": "Almoxarifado",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 240.0,
+        "h": 200.0
+      },
+      {
+        "nome": "Escritório",
+        "x": 360.0,
+        "y": 0.0,
+        "w": 200.0,
+        "h": 160.0
+      },
+      {
+        "nome": "Serra",
+        "x": 340.0,
+        "y": 370.0,
+        "w": 140.0,
+        "h": 200.0
+      },
+      {
+        "nome": "Torno",
+        "x": 500.0,
+        "y": 370.0,
+        "w": 240.0,
+        "h": 200.0
+      },
+      {
+        "nome": "Montagem",
+        "x": 840.0,
+        "y": 280.0,
+        "w": 520.0,
+        "h": 290.0
+      },
+      {
+        "nome": "Expedição",
+        "x": 1160.0,
+        "y": 0.0,
+        "w": 240.0,
+        "h": 200.0
+      }
+    ],
+    "escala": {
+      "a": [
+        0.0,
+        600.0
+      ],
+      "b": [
+        200.0,
+        600.0
+      ],
+      "mede": 10.0
+    },
+    "lugares": {
+      "2": [
+        120.0,
+        100.0
+      ],
+      "4": [
+        440.0,
+        480.0
+      ],
+      "5": [
+        540.0,
+        480.0
+      ],
+      "6": [
+        620.0,
+        480.0
+      ],
+      "7": [
+        700.0,
+        480.0
+      ],
+      "9": [
+        1280.0,
+        100.0
+      ]
+    },
+    "dobras": {
+      "4": [
+        [
+          120.0,
+          480.0
+        ]
+      ],
+      "9": [
+        [
+          700.0,
+          100.0
+        ]
+      ]
+    }
+  },
+  "formas": [
+    {
+      "id": 1,
+      "simbolo": "inicio",
+      "texto": "Barra de aço",
+      "x": 50.0,
+      "y": 0.0,
+      "w": 160.0,
+      "h": 40.0
+    },
+    {
+      "id": 2,
+      "simbolo": "armazenagem",
+      "texto": "Guardar no almoxarifado",
+      "x": 0.0,
+      "y": 80.0,
+      "w": 260.0,
+      "h": 60.0,
+      "quantidade": "1 barra"
+    },
+    {
+      "id": 3,
+      "simbolo": "transporte",
+      "texto": "Levar até a serra",
+      "x": 0.0,
+      "y": 180.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 4.0,
+      "distancia": 35.0,
+      "quantidade": "1 barra",
+      "obs": "A serra fica em outro prédio"
+    },
+    {
+      "id": 4,
+      "simbolo": "operacao",
+      "texto": "Cortar a barra",
+      "x": 0.0,
+      "y": 280.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 6.0
+    },
+    {
+      "id": 5,
+      "simbolo": "espera",
+      "texto": "Esperar o torno",
+      "x": 0.0,
+      "y": 380.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 12.0,
+      "obs": "Há sempre peças na frente"
+    },
+    {
+      "id": 6,
+      "simbolo": "operacao",
+      "texto": "Tornear o eixo",
+      "x": 0.0,
+      "y": 480.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 15.0
+    },
+    {
+      "id": 7,
+      "simbolo": "inspecao",
+      "texto": "Medir o diâmetro",
+      "x": 0.0,
+      "y": 580.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 3.0
+    },
+    {
+      "id": 8,
+      "simbolo": "transporte",
+      "texto": "Levar à expedição",
+      "x": 0.0,
+      "y": 680.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 5.0,
+      "distancia": 48.0
+    },
+    {
+      "id": 9,
+      "simbolo": "operacao",
+      "texto": "Embalar o eixo",
+      "x": 0.0,
+      "y": 780.0,
+      "w": 260.0,
+      "h": 60.0,
+      "tempo": 4.5
+    },
+    {
+      "id": 10,
+      "simbolo": "fim",
+      "texto": "Eixo pronto",
+      "x": 50.0,
+      "y": 880.0,
+      "w": 160.0,
+      "h": 40.0
+    }
+  ],
+  "ligacoes": [
+    {
+      "id": 11,
+      "de": 1,
+      "para": 2
+    },
+    {
+      "id": 12,
+      "de": 2,
+      "para": 3
+    },
+    {
+      "id": 13,
+      "de": 3,
+      "para": 4
+    },
+    {
+      "id": 14,
+      "de": 4,
+      "para": 5
+    },
+    {
+      "id": 15,
+      "de": 5,
+      "para": 6
+    },
+    {
+      "id": 16,
+      "de": 6,
+      "para": 7
+    },
+    {
+      "id": 17,
+      "de": 7,
+      "para": 8
+    },
+    {
+      "id": 18,
+      "de": 8,
+      "para": 9
+    },
+    {
+      "id": 19,
+      "de": 9,
+      "para": 10
+    }
+  ]
+}

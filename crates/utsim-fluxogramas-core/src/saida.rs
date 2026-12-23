@@ -28,8 +28,12 @@ pub fn svg(doc: &Documento, rotas: &[Rota], decimal: char, t: Traduz<'_>) -> Str
         decimal,
         t,
     };
-    let tracos = desenho::desenhar(doc, rotas, &e);
-    let r = desenho::limites(&tracos).unwrap_or(Ret::novo(0.0, 0.0, 400.0, 200.0));
+    svg_de(&desenho::desenhar(doc, rotas, &e), &doc.nome, &e.paleta)
+}
+
+/// Os traços como um elemento `<svg>` com o fundo da paleta.
+pub fn svg_de(tracos: &[Traco], nome: &str, paleta: &Paleta) -> String {
+    let r = desenho::limites(tracos).unwrap_or(Ret::novo(0.0, 0.0, 400.0, 200.0));
     let (w, h) = (r.largura(), r.altura());
     let mut s = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{:.1} {:.1} {w:.1} {h:.1}\" \
@@ -40,10 +44,10 @@ pub fn svg(doc: &Documento, rotas: &[Rota], decimal: char, t: Traduz<'_>) -> Str
         r.y0,
         r.x0,
         r.y0,
-        hex(e.paleta.fundo),
-        n = escapar(&doc.nome),
+        hex(paleta.fundo),
+        n = escapar(nome),
     );
-    em_svg(&tracos, &mut s);
+    em_svg(tracos, &mut s);
     s.push_str("</svg>\n");
     s
 }
@@ -101,6 +105,18 @@ fn em_svg(tracos: &[Traco], s: &mut String) {
                     y + tam * 0.35,
                     hex(*cor),
                     escapar(texto)
+                );
+            }
+            Traco::Imagem { ret, figura } => {
+                let _ = writeln!(
+                    s,
+                    "<image x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{:.1}\" \
+                     preserveAspectRatio=\"none\" href=\"{}\"/>",
+                    ret.x0,
+                    ret.y0,
+                    ret.largura(),
+                    ret.altura(),
+                    figura.endereco()
                 );
             }
         }

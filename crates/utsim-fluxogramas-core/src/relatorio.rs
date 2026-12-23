@@ -9,6 +9,7 @@ use crate::desenho::{self, Estilo, Paleta, Traco};
 use crate::folhas::{Coluna, FRACO, Folhas, Pagina, TINTA};
 use crate::forma::Ret;
 use crate::formato::{Documento, Forma, Ligacao, Simbolo, Tipo};
+use crate::mapa;
 use crate::rota::Rota;
 use crate::saida::colunas_sipoc;
 use crate::vertical::{self, Pedido};
@@ -534,6 +535,10 @@ pub fn folhas(p: &Pedido<'_>, rotas: &[Rota], conferencia: &[Achado]) -> Vec<Pag
         f.paragrafo(&t("folha-titulo"), 11.5, TINTA, true);
         f.y += 3.0;
         vertical::corpo(p, &carta(doc), &mut f);
+        if doc.mapa.tem_planta() {
+            f.parte(&t("rel-mapa"));
+            mapa::no_papel(doc, &e, &mut f);
+        }
     }
     let mut partes = tabelas(p, conferencia);
     if conferencia.is_empty() {
@@ -701,6 +706,8 @@ fn recorte(tracos: &[Traco], q: Ret) -> Vec<Traco> {
                     }
                 }
             }
+            // Só o mapofluxograma tem imagem, e ele sai inteiro.
+            Traco::Imagem { .. } => v.push(t.clone()),
             Traco::Poligono { pts, fundo, borda } => {
                 let pts = cortar_poligono(pts, q);
                 if pts.len() > 2 {

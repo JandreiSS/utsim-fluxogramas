@@ -42,8 +42,8 @@ pub fn num(x: f64) -> String {
 /// O nome do tipo do desenho, como na tela inicial.
 pub fn nome_tipo(d: &Documento) -> String {
     let como = Comeco {
-        tipo: d.tipo,
         horizontal: d.horizontal,
+        ..d.tipo.into()
     };
     t(&format!("tipo-{}", como.chave()))
 }
@@ -108,11 +108,13 @@ mod testes {
     fn chaves_das_telas_tem_texto() {
         let fontes = [
             include_str!("app.rs"),
+            include_str!("mapa.rs"),
             include_str!("mesa.rs"),
             include_str!("paineis.rs"),
             include_str!("relatorio.rs"),
             include_str!("../../utsim-fluxogramas-core/src/vertical.rs"),
             include_str!("../../utsim-fluxogramas-core/src/relatorio.rs"),
+            include_str!("../../utsim-fluxogramas-core/src/mapa.rs"),
             include_str!("../../utsim-fluxogramas-core/src/planilha.rs"),
             include_str!("../../utsim-fluxogramas-core/src/importar.rs"),
             include_str!("../../utsim-fluxogramas-core/src/saida.rs"),

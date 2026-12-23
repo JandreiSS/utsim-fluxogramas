@@ -629,7 +629,7 @@ fn linha_simbolo(ui: &mut egui::Ui, s: Simbolo) {
 }
 
 /// O símbolo da carta de processo (círculo, seta, quadrado…) na cor dele.
-fn simbolo_da_carta(p: &egui::Painter, s: Simbolo, c: egui::Pos2, raio: f64) {
+pub fn simbolo_da_carta(p: &egui::Painter, s: Simbolo, c: egui::Pos2, raio: f64) {
     let cores = Paleta::ESCURA;
     let traco = desenho::Traco::Poligono {
         pts: desenho::simbolo_industrial(s, f64::from(c.x), f64::from(c.y), raio),

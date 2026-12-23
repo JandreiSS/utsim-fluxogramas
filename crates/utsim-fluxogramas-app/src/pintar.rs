@@ -1,9 +1,13 @@
 //! Pinta a lista de traços do núcleo com o egui, na mesa e no PNG.
 
 use eframe::egui::epaint::{Mesh, PathShape, PathStroke};
-use eframe::egui::{Align2, Color32, FontFamily, FontId, Painter, Pos2, Shape, Stroke, Vec2, pos2};
-use utsim_fluxogramas_core::desenho::{self, Ancora, Cor, Estilo, Paleta, Traco};
-use utsim_fluxogramas_core::{Documento, P, Rota};
+use eframe::egui::{
+    Align2, Color32, ColorImage, Context, FontFamily, FontId, Id, Painter, Pos2, Rect, Shape,
+    Stroke, TextureHandle, TextureOptions, Vec2, pos2,
+};
+use utsim_fluxogramas_core::P;
+use utsim_fluxogramas_core::desenho::{self, Ancora, Cor, Paleta, Traco};
+use utsim_fluxogramas_core::figura::Figura;
 use utsim_ui_tema::captura::{Captura, Imagem};
 
 pub fn cor(c: Cor) -> Color32 {
@@ -90,8 +94,32 @@ pub fn pintar(p: &Painter, tracos: &[Traco], zoom: f32, onde: impl Fn(P) -> Pos2
                 };
                 p.text(onde((*x, *y)), a, texto, FontId::new(tam, familia), cor(*c));
             }
+            Traco::Imagem { ret, figura } => {
+                let r = Rect::from_min_max(onde((ret.x0, ret.y0)), onde((ret.x1, ret.y1)));
+                if let Some(t) = textura(p.ctx(), figura) {
+                    let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+                    p.image(t.id(), r, uv, Color32::WHITE);
+                }
+            }
         }
     }
+}
+
+/// A textura da imagem, guardada enquanto a imagem for a mesma.
+fn textura(ctx: &Context, f: &Figura) -> Option<TextureHandle> {
+    let id = Id::new("figura");
+    let pronta: Option<(Figura, TextureHandle)> = ctx.data(|d| d.get_temp(id));
+    if let Some((g, t)) = pronta
+        && g.mesma(f)
+    {
+        return Some(t);
+    }
+    let lado = ctx.input(|i| i.max_texture_side).min(4096) as u32;
+    let (w, h, pontos) = f.rgb(lado)?;
+    let i = ColorImage::from_rgb([w as usize, h as usize], &pontos);
+    let t = ctx.load_texture("figura", i, TextureOptions::LINEAR);
+    ctx.data_mut(|d| d.insert_temp(id, (f.clone(), t.clone())));
+    Some(t)
 }
 
 fn largura(esp: f64, zoom: f32) -> f32 {
@@ -102,16 +130,10 @@ fn largura(esp: f64, zoom: f32) -> f32 {
 const LADO: f32 = 12_000.0;
 const AREA: f32 = 36_000_000.0;
 
-/// O desenho inteiro em papel claro como imagem, a duas vezes o tamanho (menos se for
+/// Os traços em papel claro como imagem, a duas vezes o tamanho (menos se for
 /// enorme).
-pub fn imagem(doc: &Documento, rotas: &[Rota]) -> Option<Imagem> {
-    let e = Estilo {
-        paleta: Paleta::CLARA,
-        decimal: crate::texto::decimal(),
-        t: &crate::texto::t,
-    };
-    let tracos = desenho::desenhar(doc, rotas, &e);
-    let r = desenho::limites(&tracos)?;
+pub fn imagem(tracos: &[Traco]) -> Option<Imagem> {
+    let r = desenho::limites(tracos)?;
     let tam = Vec2::new(r.largura() as f32, r.altura() as f32);
     let zoom = 2.0_f32
         .min(LADO / tam.x.max(tam.y))
@@ -121,8 +143,8 @@ pub fn imagem(doc: &Documento, rotas: &[Rota]) -> Option<Imagem> {
     let mut cap = Captura::new(ctx, tam * zoom);
     Some(cap.imagem(2, |ui| {
         let p = ui.ctx().layer_painter(eframe::egui::LayerId::background());
-        p.rect_filled(p.clip_rect(), 0.0, cor(e.paleta.fundo));
-        pintar(&p, &tracos, zoom, |q| {
+        p.rect_filled(p.clip_rect(), 0.0, cor(Paleta::CLARA.fundo));
+        pintar(&p, tracos, zoom, |q| {
             pos2((q.0 - r.x0) as f32 * zoom, (q.1 - r.y0) as f32 * zoom)
         });
     }))

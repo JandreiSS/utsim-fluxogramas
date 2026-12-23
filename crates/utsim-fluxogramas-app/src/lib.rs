@@ -4,6 +4,7 @@
 
 pub mod app;
 pub mod config;
+pub mod mapa;
 pub mod mesa;
 pub mod paineis;
 pub mod pintar;
